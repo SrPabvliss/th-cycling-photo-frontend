@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { useFeatureFlag } from '@/core/feature-flags'
 import { usePricingTiersQuery } from '@/shared/pricing/use-pricing-tiers'
 import { usePriceSheet } from '@/features/pricing/composables/use-price-sheet'
 import { bestOpenTier, buildTierCards, formatMoney } from '@/shared/pricing/tier-cards'
@@ -11,6 +12,11 @@ const MIN_TIERS = 2
 
 const { data } = usePricingTiersQuery()
 const priceSheet = usePriceSheet()
+
+const hasShortTitle = useFeatureFlag('landing-price-title-short')
+const title = computed(() =>
+  hasShortTitle.value ? 'Lleva más, paga menos' : 'Mientras más fotos, menos pagas',
+)
 
 const cards = computed(() =>
   data.value ? buildTierCards(data.value.tiers, data.value.currency) : [],
@@ -29,7 +35,7 @@ const lead = computed(() => {
 <template>
   <section v-if="cards.length >= MIN_TIERS" class="price-band">
     <div class="price-band__head">
-      <h2 class="price-band__title">Mientras más fotos, menos pagas</h2>
+      <h2 class="price-band__title">{{ title }}</h2>
       <p class="price-band__lead">{{ lead }}</p>
     </div>
 

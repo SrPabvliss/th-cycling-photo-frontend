@@ -18,5 +18,6 @@ export function toCurrentUser(api: IApiCurrentUser): ICurrentUser {
     pendingPrompts: api.pendingPrompts ?? [],
     communityEmails: api.communityEmails ?? false,
     communityEmailsAvailable: api.communityEmailsAvailable ?? false,
+    featureFlags: api.featureFlags ?? {},
   }
 }
