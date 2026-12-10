@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import heroImage from '@/assets/landing/hero.webp'
 import { problemKind } from '@/core/http/problem-kind'
+import { useFeatureFlag } from '@/core/feature-flags'
 import { ROUTE_PATHS } from '@/core/navigation/route-paths'
 import HouseSpot from '@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
 import { ErrorState, useLoadPhase } from '@/shared/components/loading'
@@ -32,6 +33,8 @@ const hasFailed = computed(
 )
 // Loaded and nothing to show: the whole section goes, title included.
 const hasRecentSection = computed(() => status.value !== 'success' || recentEvents.value.length > 0)
+
+const isAdBeforePricing = useFeatureFlag('landing-ad-before-pricing')
 </script>
 
 <template>
@@ -86,10 +89,12 @@ const hasRecentSection = computed(() => status.value !== 'success' || recentEven
       </div>
     </section>
 
-    <PriceBand class="landing__band" />
+    <PriceBand v-if="!isAdBeforePricing" class="landing__band" />
 
     <!-- House ad in its own band (demo seed 3); gone without a trace if it cannot be shown. -->
     <HouseSpot class="landing__band" format="AB" :seed="3" />
+
+    <PriceBand v-if="isAdBeforePricing" class="landing__band" />
 
     <section class="landing__manifesto">
       <div class="landing__manifesto-inner">
