@@ -11,6 +11,11 @@ vi.mock('@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
 const online = ref(true)
 vi.mock('@/core/network/use-online', () => ({ useOnline: () => online }))
 
+const flags = reactive<Record<string, boolean>>({})
+vi.mock('@/core/feature-flags', () => ({
+  useFeatureFlag: (key: string) => computed(() => flags[key] === true),
+}))
+
 import LandingView from './LandingView.vue'
 
 type Status = 'pending' | 'error' | 'success'
@@ -41,8 +46,19 @@ vi.mock('@/shared/public-events', async (importOriginal) => ({
         },
 }))
 
+interface ITier {
+  minQty: number
+  maxQty: number | null
+  pricePerPhoto: number
+}
+const pricing = reactive({ tiers: undefined as ITier[] | undefined })
 vi.mock('@/shared/pricing/use-pricing-tiers', () => ({
-  usePricingTiersQuery: () => ({ data: computed(() => undefined), isError: computed(() => false) }),
+  usePricingTiersQuery: () => ({
+    data: computed(() =>
+      pricing.tiers ? { currency: 'USD', source: 'default', tiers: pricing.tiers } : undefined,
+    ),
+    isError: computed(() => false),
+  }),
 }))
 
 function event(slug: string): IPublicEventListItem {
@@ -91,6 +107,8 @@ describe('LandingView', () => {
       events: [event('a'), event('b')],
     })
     refetchRecent.mockClear()
+    pricing.tiers = undefined
+    flags['landing-ad-before-pricing'] = false
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -107,6 +125,28 @@ describe('LandingView', () => {
     expect(ad.element.nextElementSibling?.classList.contains('landing__manifesto')).toBe(true)
     expect(ad.element.previousElementSibling?.textContent).toContain('Eventos recientes')
     expect(ad.classes()).toContain('landing__band')
+  })
+
+  it('puts the price band before the house ad, and after it while the feature flag is on', async () => {
+    pricing.tiers = [
+      { minQty: 1, maxQty: 2, pricePerPhoto: 4 },
+      { minQty: 3, maxQty: null, pricePerPhoto: 3 },
+    ]
+    const wrapper = await mountView()
+    const bands = () =>
+      wrapper
+        .findAll('.landing__band')
+        .map((band) =>
+          band.classes().includes('price-band') ? 'price' : band.attributes('data-test'),
+        )
+        .filter(Boolean)
+
+    expect(bands()).toEqual(['price', 'house-spot'])
+
+    flags['landing-ad-before-pricing'] = true
+    await flushPromises()
+
+    expect(bands()).toEqual(['house-spot', 'price'])
   })
 
   it('opens with the hero and the finder', async () => {

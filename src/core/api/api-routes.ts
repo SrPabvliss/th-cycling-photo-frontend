@@ -13,6 +13,7 @@ const COUNTRIES_BASE = '/countries'
 const PHOTO_CATEGORIES_BASE = '/photo-categories'
 const OPERATOR_BASE = '/operator'
 const PRICING_BASE = '/pricing'
+const FEATURE_FLAGS_BASE = '/feature-flags'
 const PAYMENTS_BASE = '/payments'
 const BUYERS_BASE = '/buyers'
 const ORGANIZERS_BASE = '/organizers'
@@ -258,6 +259,9 @@ export const API_ROUTES = {
   PRICING: {
     BASE: PRICING_BASE,
     TIERS: `${PRICING_BASE}/tiers`,
+  },
+  FEATURE_FLAGS: {
+    BASE: FEATURE_FLAGS_BASE,
   },
   PAYMENTS: {
     BASE: PAYMENTS_BASE,

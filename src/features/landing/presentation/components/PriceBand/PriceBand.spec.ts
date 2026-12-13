@@ -29,11 +29,17 @@ vi.mock('@/shared/pricing/use-pricing-tiers', () => ({
   }),
 }))
 
+const flags = reactive<Record<string, boolean>>({})
+vi.mock('@/core/feature-flags', () => ({
+  useFeatureFlag: (key: string) => computed(() => flags[key] === true),
+}))
+
 const cards = (wrapper: ReturnType<typeof mount>) => wrapper.findAll('.price-band__card')
 
 describe('PriceBand', () => {
   beforeEach(() => {
     Object.assign(query, { tiers: REAL_TIERS, isError: false })
+    flags['landing-price-title-short'] = false
   })
 
   it('shows one card per tier and marks the best price once', () => {
@@ -43,6 +49,12 @@ describe('PriceBand', () => {
     expect(cards(wrapper)).toHaveLength(4)
     expect(wrapper.text().match(/Mejor precio/g)).toHaveLength(1)
     expect(cards(wrapper)[3]!.classes()).toContain('price-band__card--best')
+  })
+
+  it('uses the short title while its feature flag is on', () => {
+    flags['landing-price-title-short'] = true
+
+    expect(mount(PriceBand).get('h2').text()).toBe('Lleva más, paga menos')
   })
 
   it('writes each card from the data: label, price, discount and crossed base price', () => {
