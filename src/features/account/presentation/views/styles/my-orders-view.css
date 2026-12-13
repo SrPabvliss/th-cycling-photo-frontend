@@ -12,6 +12,13 @@
   font-family: var(--tt-font-sans);
 }
 
+/* Title, and under it the switch between purchases and recaps. */
+.my-orders__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tt-space-4);
+}
+
 .my-orders__title {
   margin: 0;
   font-family: var(--tt-type-display-s-family);
@@ -45,6 +52,13 @@
 }
 
 @media (min-width: 768px) {
+  /* With room, the switch sits at the end of the title's line. */
+  .my-orders__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
   .my-orders {
     padding: var(--tt-space-5) var(--tt-space-6) var(--tt-space-7);
   }

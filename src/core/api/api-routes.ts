@@ -55,6 +55,10 @@ export const API_ROUTES = {
     DEFAULT: (billingAccountId: string) => `/users/me/billing-accounts/${billingAccountId}/default`,
     BY_ID: (billingAccountId: string) => `/users/me/billing-accounts/${billingAccountId}`,
   },
+  MY_RECAP: {
+    BASE: (year: number) => `/recaps/${year}/me`,
+    AVAILABILITY: (year: number) => `/recaps/${year}/me/availability`,
+  },
   MY_PROFILE: {
     BASE: '/users/me',
     AVATAR_PRESIGNED_URL: '/users/me/avatar/presigned-url',

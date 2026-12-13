@@ -6,6 +6,8 @@ import { problemKind } from '@/core/http/problem-kind'
 import { useFeatureFlag } from '@/core/feature-flags'
 import { ROUTE_PATHS } from '@/core/navigation/route-paths'
 import HouseSpot from '@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
+import { useRecapEntry } from '@/features/recap/composables/use-recap-entry'
+import RecapBanner from '@/features/recap/presentation/components/RecapBanner/RecapBanner.vue'
 import { ErrorState, useLoadPhase } from '@/shared/components/loading'
 import {
   PublicEventCard,
@@ -35,6 +37,8 @@ const hasFailed = computed(
 const hasRecentSection = computed(() => status.value !== 'success' || recentEvents.value.length > 0)
 
 const isAdBeforePricing = useFeatureFlag('landing-ad-before-pricing')
+// A visitor sees it too (it asks them to sign in); a signed-in person only with a recap to open.
+const hasRecapBanner = useRecapEntry('recap-2026-banner', { forVisitors: true })
 </script>
 
 <template>
@@ -57,6 +61,10 @@ const isAdBeforePricing = useFeatureFlag('landing-ad-before-pricing')
     </section>
 
     <PhotoFinder class="landing__finder" />
+
+    <div v-if="hasRecapBanner" class="landing__band" data-test="recap-banner">
+      <RecapBanner />
+    </div>
 
     <section v-if="hasRecentSection" class="landing__band">
       <div class="landing__band-head">

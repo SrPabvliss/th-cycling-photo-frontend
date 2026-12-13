@@ -1,0 +1,115 @@
+/* What the recap frame shows instead of the player: loading, no recap, not loaded. The frame is
+   always dark, whatever scheme the app is in, so this block takes the dark tokens for itself. */
+.recap-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--tt-space-8)) var(--tt-space-4)
+    var(--tt-space-6);
+  background: #05090e;
+  color: var(--tt-ink);
+  font-family: var(--tt-font-sans);
+}
+
+/* Loading: awana's splash (loaders.css, "Splash B"), the same one the app opens with. */
+.recap-state__splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tt-space-4);
+}
+
+.recap-state__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tt-splash-badge);
+  block-size: var(--tt-splash-badge);
+  border-radius: 50%;
+  background: var(--tt-surface-raised);
+  border: 1px solid var(--tt-line);
+}
+
+.recap-state__logo {
+  display: block;
+  inline-size: var(--tt-splash-logo);
+  block-size: var(--tt-splash-logo);
+}
+
+.recap-state__wordmark {
+  font-family: var(--tt-type-wordmark-l-family);
+  font-stretch: var(--tt-display-stretch);
+  font-size: var(--tt-type-wordmark-l-size);
+  line-height: var(--tt-type-wordmark-l-line);
+  font-weight: var(--tt-type-wordmark-l-weight);
+  letter-spacing: var(--tt-type-wordmark-l-tracking);
+  text-transform: uppercase;
+}
+
+.recap-state__mountain {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--tt-splash-mountain-w);
+  block-size: var(--tt-splash-mountain-h);
+  border-block-end: 3px solid var(--tt-ink);
+}
+
+.recap-state__mountain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--tt-primary-soft-border);
+  clip-path: polygon(0% 100%, 26% 30%, 38% 55%, 60% 0%, 100% 100%);
+}
+
+.recap-state__dot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: var(--tt-splash-dot);
+  block-size: var(--tt-splash-dot);
+  border-radius: 50%;
+  background: var(--tt-primary-ink);
+  box-shadow: 0 0 0 2px #05090e;
+  offset-path: path('M0 41 L18.7 12.3 L27.4 22.6 L43.2 0 L72 41');
+  offset-rotate: 0deg;
+  animation: recap-state-ride var(--tt-splash-ride) ease-in-out infinite alternate;
+}
+
+.recap-state__caption {
+  margin: 0;
+  color: var(--tt-ink-muted);
+  font-size: var(--tt-type-body-size);
+  line-height: var(--tt-type-body-line);
+}
+
+@keyframes recap-state-ride {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* No motion path (older Safari): a still dot just under the summit, as awana does. */
+@supports not (offset-path: path('M0 0')) {
+  .recap-state__dot {
+    inset-block-start: 5%;
+    inset-inline-start: 58%;
+    transform: translate(-50%, -50%);
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recap-state__dot {
+    offset-distance: 58%;
+    animation: none;
+  }
+}

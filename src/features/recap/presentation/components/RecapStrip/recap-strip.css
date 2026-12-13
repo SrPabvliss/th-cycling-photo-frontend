@@ -1,0 +1,57 @@
+/* The recap strip of "Mis recaps": the passport peeks in from the left, so the words start after it. */
+.recap-strip {
+  aspect-ratio: 358 / 96;
+  border-radius: var(--tt-radius-m);
+}
+
+.recap-strip--wide {
+  aspect-ratio: 832 / 112;
+  border-radius: var(--tt-radius-l);
+}
+
+.recap-strip__words {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tt-space-3);
+  block-size: 100%;
+  padding: 0 3.9cqw 0 17.3cqw;
+}
+
+.recap-strip--wide .recap-strip__words {
+  padding: 0 3.4cqw 0 15.9cqw;
+}
+
+.recap-strip__name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tt-space-1);
+  min-inline-size: 0;
+}
+
+.recap-strip__eyebrow {
+  font-size: clamp(9px, 2.5cqw, 12px);
+}
+
+.recap-strip--wide .recap-strip__eyebrow {
+  font-size: clamp(10px, 1.32cqw, 11px);
+}
+
+.recap-strip__title {
+  font-size: clamp(17px, 4.75cqw, 26px);
+  line-height: 1.05;
+}
+
+.recap-strip--wide .recap-strip__title {
+  font-size: clamp(20px, 2.9cqw, 26px);
+}
+
+.recap-strip__action {
+  padding-inline: var(--tt-space-4);
+  font-size: 14px;
+}
+
+.recap-strip--wide .recap-strip__action {
+  padding-inline: var(--tt-space-5);
+  font-size: 15px;
+}

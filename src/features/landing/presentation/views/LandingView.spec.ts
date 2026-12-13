@@ -16,6 +16,21 @@ vi.mock('@/core/feature-flags', () => ({
   useFeatureFlag: (key: string) => computed(() => flags[key] === true),
 }))
 
+// The entry to the recap: its flag is on and, for a signed-in person, they have one.
+const recapEntry = reactive({ signedIn: true, available: true })
+vi.mock('@/features/recap/composables/use-recap-entry', () => ({
+  useRecapEntry: (key: string, options: { forVisitors?: boolean } = {}) =>
+    computed(
+      () =>
+        flags[key] === true &&
+        (recapEntry.signedIn ? recapEntry.available : options.forVisitors === true),
+    ),
+}))
+
+vi.mock('@/features/recap/presentation/components/RecapBanner/RecapBanner.vue', () => ({
+  default: { template: '<section>Tu 2026 ya está listo</section>' },
+}))
+
 import LandingView from './LandingView.vue'
 
 type Status = 'pending' | 'error' | 'success'
@@ -109,6 +124,8 @@ describe('LandingView', () => {
     refetchRecent.mockClear()
     pricing.tiers = undefined
     flags['landing-ad-before-pricing'] = false
+    flags['recap-2026-banner'] = false
+    Object.assign(recapEntry, { signedIn: true, available: true })
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -147,6 +164,35 @@ describe('LandingView', () => {
     await flushPromises()
 
     expect(bands()).toEqual(['house-spot', 'price'])
+  })
+
+  it('puts the recap banner above the recent events only while its feature flag is on', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.find('[data-test="recap-banner"]').exists()).toBe(false)
+
+    flags['recap-2026-banner'] = true
+    await flushPromises()
+
+    const banner = wrapper.get('[data-test="recap-banner"]')
+    expect(banner.text()).toContain('Tu 2026 ya está listo')
+    expect(banner.element.previousElementSibling?.classList.contains('landing__finder')).toBe(true)
+    expect(banner.element.nextElementSibling?.textContent).toContain('Eventos recientes')
+  })
+
+  it('hides the banner for a signed-in person without a recap', async () => {
+    flags['recap-2026-banner'] = true
+    recapEntry.available = false
+    const wrapper = await mountView()
+
+    expect(wrapper.find('[data-test="recap-banner"]').exists()).toBe(false)
+  })
+
+  it('still shows the banner to a visitor, who is asked to sign in', async () => {
+    flags['recap-2026-banner'] = true
+    Object.assign(recapEntry, { signedIn: false, available: false })
+    const wrapper = await mountView()
+
+    expect(wrapper.find('[data-test="recap-banner"]').exists()).toBe(true)
   })
 
   it('opens with the hero and the finder', async () => {

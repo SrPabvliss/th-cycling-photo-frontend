@@ -1,0 +1,105 @@
+/* Colours of the 2026 recap: its own palette, the same in both schemes. */
+.recap-art {
+  --recap-navy: #0a1e34;
+  --recap-gold: #f2b632;
+  --recap-sky: #8ec3ee;
+
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  inline-size: 100%;
+  container-type: inline-size;
+  background: var(--recap-navy);
+  color: #ffffff;
+  font-family: var(--tt-font-sans);
+}
+
+.recap-art__picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.recap-art__picture :deep(svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.recap-art__picture :deep(.fw) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: recap-firework 2.8s ease-out infinite;
+}
+
+.recap-art__eyebrow {
+  color: var(--recap-gold);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.recap-art__title {
+  margin: 0;
+  font-family: var(--tt-type-display-s-family);
+  font-stretch: var(--tt-display-stretch);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.recap-art__action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: calc(var(--tt-space-7) - var(--tt-space-1));
+  padding-inline: var(--tt-space-5);
+  border-radius: var(--tt-radius-pill);
+  background: var(--recap-gold);
+  color: var(--recap-navy);
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The whole piece is the way in, not only its button: the one link stretches over the piece (the
+   button stays a real link for the keyboard and for screen readers, with no second link around it). */
+.recap-art__action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.recap-art:has(.recap-art__action:hover) {
+  cursor: pointer;
+}
+
+.recap-art__action:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@keyframes recap-firework {
+  0% {
+    transform: scale(0.08);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  62% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recap-art__picture :deep(.fw) {
+    animation: none;
+  }
+}
