@@ -1,9 +1,5 @@
 import { parseDateOnly } from '@/shared/utils/date.utils'
-import type {
-  EventStatus,
-  IApiEventListItem,
-  IEventListItem,
-} from '@/shared/types/event.types'
+import type { EventStatus, IApiEventListItem, IEventListItem } from '@/shared/types/event.types'
 
 export function toEventListItem(api: IApiEventListItem): IEventListItem {
   return {
@@ -33,6 +29,7 @@ export function toEventListItem(api: IApiEventListItem): IEventListItem {
     unpaidCount: api.unpaidCount,
     cancelledCount: api.cancelledCount,
     lastUploadAt: api.lastUploadAt ? new Date(api.lastUploadAt) : null,
+    publishedAt: api.publishedAt ? new Date(api.publishedAt) : null,
     isArchived: api.isArchived,
     alert: api.alert,
   }

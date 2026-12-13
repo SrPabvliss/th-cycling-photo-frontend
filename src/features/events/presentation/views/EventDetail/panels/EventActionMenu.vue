@@ -4,6 +4,7 @@ import { NIcon } from 'naive-ui'
 import {
   ArchiveOutline,
   CreateOutline,
+  EyeOffOutline,
   ImagesOutline,
   LinkOutline,
   OptionsOutline,
@@ -12,13 +13,23 @@ import {
   SnowOutline,
 } from '@vicons/ionicons5'
 
+import { isEventOnSale, isEventPublished } from '@/shared/utils/event-visibility.utils'
 import type { IEventDetail } from '../../../../types/responses/event-detail.response'
 
-type PickKey = 'edit' | 'configure' | 'gallery' | 'previews' | 'freeze' | 'quota' | 'archive'
+type PickKey =
+  | 'edit'
+  | 'configure'
+  | 'gallery'
+  | 'previews'
+  | 'freeze'
+  | 'quota'
+  | 'archive'
+  | 'unpublish'
 
 const props = defineProps<{
   event: IEventDetail
   canEdit: boolean
+  canPublish: boolean
   canFreeze: boolean
   canSetQuota: boolean
   canArchive: boolean
@@ -40,13 +51,15 @@ const blockedReason = computed(() => {
 
 const isClosedForWork = computed(() => blockedReason.value !== null)
 
-const isVisibleInGallery = computed(
-  () => props.event.status === 'active' && props.event.coverImageSlug !== null,
-)
+const isOnSale = computed(() => isEventOnSale(props.event))
 
-const galleryNote = computed(() =>
-  isVisibleInGallery.value ? null : 'Aún no visible en la galería',
-)
+const canUnpublish = computed(() => props.canPublish && isEventPublished(props.event))
+
+const galleryNote = computed(() => {
+  if (isOnSale.value) return null
+  if (props.event.status === 'archived') return 'Archivado, el enlace no abre'
+  return isEventPublished(props.event) ? 'Aún no visible en la galería' : 'Se abre al publicar'
+})
 
 const freezeLabel = computed(() => (props.event.isFrozen ? 'Descongelar' : 'Congelar'))
 
@@ -96,7 +109,7 @@ function pick(key: PickKey) {
       <button
         class="action-menu__item"
         type="button"
-        :disabled="!isVisibleInGallery"
+        :disabled="!isOnSale"
         data-test="action-gallery"
         @click="pick('gallery')"
       >
@@ -104,6 +117,19 @@ function pick(key: PickKey) {
         <span class="action-menu__text">
           <b>Ver galería</b>
           <em v-if="galleryNote">{{ galleryNote }}</em>
+        </span>
+      </button>
+      <button
+        v-if="canUnpublish"
+        class="action-menu__item"
+        type="button"
+        data-test="action-unpublish"
+        @click="pick('unpublish')"
+      >
+        <NIcon :component="EyeOffOutline" :size="18" />
+        <span class="action-menu__text">
+          <b>Volver a borrador</b>
+          <em>Deja de verse y de venderse</em>
         </span>
       </button>
       <button

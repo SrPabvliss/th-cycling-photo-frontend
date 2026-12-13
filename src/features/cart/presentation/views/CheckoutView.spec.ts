@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { toCurrentUser } from '@/core/auth/current-user.mapper'
 import { useSessionStore } from '@/core/auth/stores/session.store'
+import { useCartStore } from '@/shared/stores/cart.store'
 import type { ICartGroup } from '@/shared/types/cart.types'
 import type { CheckoutProblem } from '@/shared/utils/checkout-error'
 import { useCheckoutDraftStore } from '../../stores/checkout-draft.store'
@@ -50,6 +51,13 @@ const isPlacing = ref(false)
 const place = vi.fn()
 const remove = vi.fn()
 const refetchCart = vi.fn()
+const removal = reactive({
+  list: [] as { eventId: string; eventName: string; photoCount: number }[],
+  settled: true,
+})
+const dismiss = vi.fn(async (eventId: string) => {
+  removal.list = removal.list.filter((notice) => notice.eventId !== eventId)
+})
 const refreshBilling = vi.fn()
 const refetchOptions = vi.fn()
 
@@ -62,6 +70,11 @@ vi.mock('@/shared/cart', () => ({
     refetch: refetchCart,
   }),
   useCartActions: () => ({ toggle: vi.fn(), remove, isBusy: () => false }),
+  useCartRemovalNotices: () => ({
+    notices: computed(() => removal.list),
+    isSettled: computed(() => removal.settled),
+    dismiss,
+  }),
 }))
 vi.mock('@/shared/pricing/use-pricing-tiers', () => ({
   usePricingTiersQuery: () => ({
@@ -207,8 +220,12 @@ describe('CheckoutView', () => {
     place.mockReset()
     remove.mockReset()
     refetchCart.mockReset()
+    dismiss.mockClear()
+    removal.list = []
+    removal.settled = true
   })
   afterEach(() => {
+    vi.useRealTimers()
     while (mounted.length) mounted.pop()!.unmount()
   })
 
@@ -597,17 +614,110 @@ describe('CheckoutView', () => {
     })
   })
 
-  it('keeps the photos of an event out of sale in the cart, to take them out, and says why', async () => {
-    signIn()
-    problem.value = 'event-unavailable'
-    const { wrapper } = await mountView()
-    await flushPromises()
+  describe('an event that stopped being available', () => {
+    it('is the whole screen when the server refuses the order for it, and the cart is read again', async () => {
+      signIn()
+      problem.value = 'event-unavailable'
+      const { wrapper } = await mountView()
+      await flushPromises()
 
-    const alert = wrapper.get('[data-test="checkout-problem"]')
-    expect(alert.classes()).toContain('form-alert--bad')
-    expect(alert.text()).toContain('Las fotos de este evento no están disponibles para la compra')
-    expect(wrapper.findAll('.order-summary__thumb')).toHaveLength(3)
-    expect(refetchCart).not.toHaveBeenCalled()
+      expect(wrapper.get('h1').text()).toBe('Este evento dejó de estar disponible')
+      expect(wrapper.text()).toContain(
+        'Retiramos sus fotos de tu carrito. No se creó ningún pedido.',
+      )
+      expect(wrapper.find('[data-test="checkout-confirm"]').exists()).toBe(false)
+      expect(wrapper.find('[data-test="checkout-problem"]').exists()).toBe(false)
+      expect(dismiss).toHaveBeenCalledWith('e1')
+      expect(refetchCart).toHaveBeenCalled()
+    })
+
+    it('is what arriving without photos shows when a notice says they were taken out, once closed too', async () => {
+      signIn()
+      state.groups = []
+      removal.list = [{ eventId: 'e1', eventName: 'Mama Rumi 2026', photoCount: 2 }]
+      const { wrapper } = await mountView()
+      await flushPromises()
+
+      expect(wrapper.get('h1').text()).toBe('Este evento dejó de estar disponible')
+      expect(wrapper.text()).not.toContain('No hay fotos en este pedido')
+      expect(dismiss).toHaveBeenCalledWith('e1')
+      expect(refetchCart).toHaveBeenCalled()
+      // The notice is gone from the cart by now: the screen does not fall back to "no photos".
+      expect(removal.list).toHaveLength(0)
+      expect(wrapper.get('h1').text()).toBe('Este evento dejó de estar disponible')
+    })
+
+    it('ignores a notice of another event, and keeps the generic empty order', async () => {
+      state.groups = []
+      removal.list = [{ eventId: 'e2', eventName: 'Otro', photoCount: 1 }]
+      const { wrapper } = await mountView()
+
+      expect(wrapper.text()).toContain('No hay fotos en este pedido')
+      expect(dismiss).not.toHaveBeenCalled()
+    })
+
+    it('leads to the events, or back to the cart drawer in the gallery', async () => {
+      signIn()
+      problem.value = 'event-unavailable'
+      const { wrapper, router } = await mountView()
+
+      expect(buttonNamed(wrapper, 'Ver eventos')?.attributes('href')).toBe('/gallery')
+
+      await buttonNamed(wrapper, 'Volver al carrito')!.trigger('click')
+      await flushPromises()
+
+      expect(router.currentRoute.value.path).toBe('/gallery')
+      expect(useCartStore().isDrawerOpen).toBe(true)
+    })
+
+    it('keeps the notice for later when the session expired: it was not seen', async () => {
+      state.groups = []
+      removal.list = [{ eventId: 'e1', eventName: 'Mama Rumi 2026', photoCount: 2 }]
+      useSessionStore().expireSession()
+      const { wrapper } = await mountView()
+
+      expect(wrapper.text()).toContain('Tu sesión se cerró')
+      expect(dismiss).not.toHaveBeenCalled()
+      expect(removal.list).toHaveLength(1)
+    })
+
+    it('does not flash "no photos" while the notices have not answered', async () => {
+      vi.useFakeTimers()
+      state.groups = []
+      removal.settled = false
+      const { wrapper } = await mountView()
+
+      expect(wrapper.text()).not.toContain('No hay fotos en este pedido')
+
+      removal.list = [{ eventId: 'e1', eventName: 'Mama Rumi 2026', photoCount: 2 }]
+      removal.settled = true
+      await flushPromises()
+
+      expect(wrapper.get('h1').text()).toBe('Este evento dejó de estar disponible')
+    })
+
+    it('does not carry the unavailable screen over to another event', async () => {
+      signIn()
+      problem.value = 'event-unavailable'
+      const { wrapper, router } = await mountView()
+      expect(wrapper.text()).toContain('Este evento dejó de estar disponible')
+
+      await router.push('/checkout/e2')
+      await flushPromises()
+
+      expect(problem.value).toBeNull()
+      expect(wrapper.text()).not.toContain('Este evento dejó de estar disponible')
+    })
+
+    it('leaves the session notice first', async () => {
+      state.groups = []
+      useSessionStore().expireSession()
+      problem.value = 'event-unavailable'
+      const { wrapper } = await mountView()
+
+      expect(wrapper.text()).toContain('Tu sesión se cerró')
+      expect(wrapper.text()).not.toContain('Este evento dejó de estar disponible')
+    })
   })
 
   it('reads the billing data again when the consent is missing on the server', async () => {

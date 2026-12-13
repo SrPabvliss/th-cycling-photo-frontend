@@ -12,6 +12,7 @@ import { useEventCreationSubmit } from '../../../composables/use-event-creation-
 import { useEventWizard } from '../../../composables/use-event-wizard'
 import type { ConfigurationItemId } from '../../../composables/use-configuration-items'
 import type { IEventFormData, IEventFormExtra } from '../../../types/event-form.types'
+import { ROUTE_NAMES } from '@/core/navigation/route-names'
 import { EVENT_ROUTE_NAMES } from '../../../routes'
 import WizardStepper from './WizardStepper.vue'
 import WizardFooter from './WizardFooter.vue'
@@ -229,6 +230,15 @@ function goToCreatedEvent() {
   router.push({ name: EVENT_ROUTE_NAMES.DETAIL, params: { slug } })
 }
 
+function goToPhotosUpload() {
+  const slug = createdEventSlug.value
+  if (!slug) {
+    goToEvents()
+    return
+  }
+  router.push({ name: ROUTE_NAMES.PHOTOS_UPLOAD, params: { slug } })
+}
+
 function createAnother() {
   resetSubmission()
   slotsAtSubmit.value = null
@@ -288,6 +298,7 @@ function createAnother() {
               :profile-save="profileSave"
               @retry="retryResource"
               @go-to-event="goToCreatedEvent"
+              @upload-photos="goToPhotosUpload"
               @create-another="createAnother"
             />
           </div>

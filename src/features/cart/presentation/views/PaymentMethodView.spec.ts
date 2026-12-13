@@ -143,6 +143,25 @@ describe('PaymentMethodView', () => {
     while (mounted.length) mounted.pop()!.unmount()
   })
 
+  it('shows the unavailable screen, not the method choice, when the event is no longer available', async () => {
+    place.mockImplementation(async () => {
+      problem.value = 'event-unavailable'
+      state.photos = 0
+      return null
+    })
+    const { wrapper, router } = await mountView()
+
+    await transfer(wrapper).trigger('click')
+    await continueButton(wrapper).trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('h1').text()).toBe('Este evento dejó de estar disponible')
+    expect(wrapper.text()).toContain('Retiramos sus fotos de tu carrito. No se creó ningún pedido.')
+    expect(wrapper.find('[role="radiogroup"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="checkout-problem"]').exists()).toBe(false)
+    expect(router.currentRoute.value.path).toBe('/checkout/e1/method')
+  })
+
   it('carries no advertising: it is a payment screen', async () => {
     const { wrapper } = await mountView()
 

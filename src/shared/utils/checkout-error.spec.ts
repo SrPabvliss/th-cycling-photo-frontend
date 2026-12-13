@@ -25,6 +25,7 @@ describe('checkoutProblem', () => {
     ['cart.no_active_cart', 'cart-missing'],
     ['cart.photo_already_purchased', 'already-purchased'],
     ['cart.event_not_available', 'event-unavailable'],
+    ['payment.event_not_available', 'order-event-unavailable'],
     ['order.something_else', 'unknown'],
   ])('reads %s as %s', (key, problem) => {
     expect(checkoutProblem(apiError(422, key))).toBe(problem)
@@ -92,8 +93,8 @@ describe('checkoutProblemText', () => {
     ],
     [
       'event-unavailable',
-      'Las fotos de este evento no están disponibles para la compra',
-      'Quítalas de tu carrito. No se creó ningún pedido.',
+      'Este evento dejó de estar disponible',
+      'Retiramos sus fotos de tu carrito. No se creó ningún pedido.',
     ],
     [
       'unconfirmed',

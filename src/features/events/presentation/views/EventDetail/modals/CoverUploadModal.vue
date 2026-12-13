@@ -6,6 +6,7 @@ import { AlertCircleOutline, CloudUploadOutline } from '@vicons/ionicons5'
 import { useUploadAsset } from '@/features/event-assets/composables/mutations/use-upload-asset'
 import { ASSET_TYPE_CONFIG } from '@/features/event-assets/constants/asset-config'
 import FocalPointPicker from '@/features/event-assets/presentation/components/FocalPointPicker/FocalPointPicker.vue'
+import { isEventPublished } from '@/shared/utils/event-visibility.utils'
 import type { IEventDetail } from '../../../../types/responses/event-detail.response'
 
 const ACCEPTED_TYPES = 'image/jpeg,image/png,image/webp'
@@ -35,7 +36,9 @@ const hasCover = computed(() => props.event.coverImageSlug !== null)
 
 const title = computed(() => (hasCover.value ? 'Reemplazar la portada' : 'Subir imagen de portada'))
 
-const confirmLabel = computed(() => (hasCover.value ? 'Reemplazar' : 'Subir y publicar'))
+const isPublished = computed(() => isEventPublished(props.event))
+
+const confirmLabel = computed(() => (hasCover.value ? 'Reemplazar' : 'Subir portada'))
 
 const canConfirm = computed(() => selectedFile.value !== null)
 
@@ -108,10 +111,8 @@ async function confirm() {
       <div v-if="!hasCover" class="cum-notice" data-test="cover-upload-notice">
         <NIcon :component="AlertCircleOutline" :size="16" />
         <div>
-          <b>Con esta imagen el evento entra a la galería.</b>
-          <span>
-            Al guardarla, el evento pasa a ser visible y sus fotos se pueden comprar de inmediato.
-          </span>
+          <b>Con esta imagen el evento queda listo para publicarse.</b>
+          <span>Sigue en borrador hasta que lo publiques.</span>
         </div>
       </div>
 
@@ -146,7 +147,12 @@ async function confirm() {
       />
 
       <p v-if="hasCover" class="cum-footnote" data-test="cover-upload-footnote">
-        La portada actual se reemplaza. El evento no deja de ser visible en ningún momento.
+        La portada actual se reemplaza.
+        {{
+          isPublished
+            ? 'El evento no deja de ser visible en ningún momento.'
+            : 'El evento sigue en borrador.'
+        }}
       </p>
     </div>
 

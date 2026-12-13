@@ -7,14 +7,19 @@ import FocalPointPicker from '../FocalPointPicker/FocalPointPicker.vue'
 import type { EventAssetType } from '../../../types/asset-type'
 import { useFileDropZone } from '../../../composables/use-file-drop-zone'
 
-const props = defineProps<{
-  assetType: EventAssetType
-  currentUrl?: string | null
-  isUploading?: boolean
-  isRemoving?: boolean
-  focalX?: number
-  focalY?: number
-}>()
+const props = withDefaults(
+  defineProps<{
+    assetType: EventAssetType
+    currentUrl?: string | null
+    /** Hide the remove control (replacing stays possible). */
+    removable?: boolean
+    isUploading?: boolean
+    isRemoving?: boolean
+    focalX?: number
+    focalY?: number
+  }>(),
+  { removable: true },
+)
 
 const emit = defineEmits<{
   upload: [file: File]
@@ -84,7 +89,7 @@ const {
       @update:focal-y="emit('update:focalY', $event)"
     />
 
-    <NFlex v-if="currentUrl" :size="4" class="asset-zone__actions">
+    <NFlex v-if="currentUrl && removable" :size="4" class="asset-zone__actions">
       <NButton
         text
         type="error"

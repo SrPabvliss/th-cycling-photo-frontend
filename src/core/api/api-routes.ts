@@ -77,6 +77,8 @@ export const API_ROUTES = {
     FREEZE: (id: string) => `${EVENTS_BASE}/${id}/freeze`,
     ARCHIVE: (id: string) => `${EVENTS_BASE}/${id}/archive`,
     RESTORE: (id: string) => `${EVENTS_BASE}/${id}/restore`,
+    PUBLISH: (id: string) => `${EVENTS_BASE}/${id}/publish`,
+    UNPUBLISH: (id: string) => `${EVENTS_BASE}/${id}/unpublish`,
     PHOTO_QUOTA: (id: string) => `${EVENTS_BASE}/${id}/photo-quota`,
     REVIEW_QUEUE: (eventId: string) => `${EVENTS_BASE}/${eventId}/review-queue`,
     CONFIGURATION_PRESET: `${EVENTS_BASE}/configuration/preset`,
@@ -217,6 +219,8 @@ export const API_ROUTES = {
     REMOVE_ITEM: (photoId: string) => `/cart/items/${photoId}`,
     MERGE: '/cart/merge',
     CHECKOUT: '/cart/checkout',
+    REMOVAL_NOTICES: '/cart/removal-notices',
+    REMOVAL_NOTICES_SEEN: '/cart/removal-notices/seen',
   },
   MAIL: {
     BASE: MAIL_BASE,

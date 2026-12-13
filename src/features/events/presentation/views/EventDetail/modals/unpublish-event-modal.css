@@ -1,0 +1,26 @@
+.uem-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.uem-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.uem-row b {
+  font-size: 13px;
+}
+
+.uem-row span {
+  font-size: 12.5px;
+  color: var(--tt-neutral-mid);
+}
+
+.uem-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

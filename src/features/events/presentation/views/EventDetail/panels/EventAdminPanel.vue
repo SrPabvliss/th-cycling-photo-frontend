@@ -5,17 +5,20 @@ import { InformationCircleOutline } from '@vicons/ionicons5'
 
 import { formatDate } from '@/shared/utils/date.utils'
 import FrozenInfoModal from '../../../components/FrozenInfoModal/FrozenInfoModal.vue'
+import { isEventPublished } from '@/shared/utils/event-visibility.utils'
 import type { IEventDetail } from '../../../../types/responses/event-detail.response'
 import { formatNumber } from '@/shared/utils/format.utils'
 
 const props = defineProps<{
   event: IEventDetail
+  canPublish: boolean
   canFreeze: boolean
   canSetQuota: boolean
   canArchive: boolean
 }>()
 
 const emit = defineEmits<{
+  unpublish: []
   freeze: [value: boolean]
   'change-quota': []
   archive: []
@@ -23,7 +26,11 @@ const emit = defineEmits<{
 
 const isClosedForWork = computed(() => props.event.isFrozen || props.event.status === 'archived')
 
-const hasAny = computed(() => props.canFreeze || props.canSetQuota || props.canArchive)
+const canUnpublish = computed(() => props.canPublish && isEventPublished(props.event))
+
+const hasAny = computed(
+  () => canUnpublish.value || props.canFreeze || props.canSetQuota || props.canArchive,
+)
 
 const audienceLabel = computed(() => (props.canFreeze ? 'Solo Titan TV' : 'Solo el organizador'))
 
@@ -55,7 +62,7 @@ const archiveTitle = computed(() =>
 
 const archiveBody = computed(() =>
   props.event.status === 'archived'
-    ? 'Vuelve a Activos y, si tiene portada, a la galería pública.'
+    ? 'Vuelve a Activos; si estaba publicado, también a la galería.'
     : 'Sale de la lista de trabajo y deja de admitir cambios. Sus fotos, pedidos e ingresos se conservan. Se puede restaurar cuando quieras.',
 )
 
@@ -71,6 +78,19 @@ function handleFreezeToggle(value: boolean) {
     <div class="admin__head">
       <h4>Administración del evento</h4>
       <span class="admin__pill" data-test="admin-audience">{{ audienceLabel }}</span>
+    </div>
+
+    <div v-if="canUnpublish" class="admin__row" data-test="admin-unpublish">
+      <div class="admin__text">
+        <b>Volver a borrador</b>
+        <span>
+          El evento deja de verse en la galería y de venderse. Las fotos, los pedidos y los ingresos
+          se conservan, y tu equipo puede seguir trabajando en él.
+        </span>
+      </div>
+      <NButton data-test="admin-unpublish-button" @click="emit('unpublish')">
+        Volver a borrador
+      </NButton>
     </div>
 
     <div v-if="canFreeze" class="admin__row" data-test="admin-freeze">

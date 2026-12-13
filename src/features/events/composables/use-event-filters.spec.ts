@@ -24,13 +24,13 @@ describe('useEventFilters', () => {
   it('reflects ref changes in the filters computed', () => {
     const { search, tab, organizerId, sort, filters } = useEventFilters()
     search.value = 'vuelta'
-    tab.value = 'no_cover'
+    tab.value = 'draft'
     organizerId.value = 'org-1'
     sort.value = 'revenue'
 
     expect(filters.value).toEqual({
       search: 'vuelta',
-      tab: 'no_cover',
+      tab: 'draft',
       organizerId: 'org-1',
       sort: 'revenue',
     })
