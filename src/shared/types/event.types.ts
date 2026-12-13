@@ -2,7 +2,7 @@ export type EventStatus = 'active' | 'archived'
 
 export type EventAlert =
   | 'archived'
-  | 'no_cover'
+  | 'draft'
   | 'quota_exhausted'
   | 'frozen'
   | 'empty'
@@ -36,6 +36,7 @@ export interface IApiEventListItem {
   unpaidCount: number
   cancelledCount: number
   lastUploadAt: string | null
+  publishedAt: string | null
   isArchived: boolean
   alert: EventAlert
 }
@@ -67,6 +68,7 @@ export interface IEventListItem {
   unpaidCount: number
   cancelledCount: number
   lastUploadAt: Date | null
+  publishedAt: Date | null
   isArchived: boolean
   alert: EventAlert
 }
@@ -101,6 +103,7 @@ export interface IApiEventDetail {
   revenue: string
   ordersCount: number
   soldPhotoCount: number
+  publishedAt: string | null
   createdAt: string
   updatedAt: string
 }
@@ -135,6 +138,7 @@ export interface IEventDetail {
   revenue: string
   ordersCount: number
   soldPhotoCount: number
+  publishedAt: Date | null
   createdAt: Date
   updatedAt: Date
 }

@@ -4,6 +4,7 @@ import { NButton, NModal } from 'naive-ui'
 
 import { useArchiveEvent } from '../../../../composables/mutations/use-archive-event'
 import { useRestoreEvent } from '../../../../composables/mutations/use-restore-event'
+import { isEventPublished } from '@/shared/utils/event-visibility.utils'
 import type { IEventDetail } from '../../../../types/responses/event-detail.response'
 import { formatNumber } from '@/shared/utils/format.utils'
 
@@ -17,7 +18,7 @@ const title = computed(() => (isArchived.value ? 'Restaurar el evento' : 'Archiv
 
 const confirmLabel = computed(() => (isArchived.value ? 'Restaurar' : 'Archivar'))
 
-const hasCover = computed(() => props.event.coverImageSlug !== null)
+const isPublished = computed(() => isEventPublished(props.event))
 
 const { mutateAsync: archiveEvent, isPending: isArchiving } = useArchiveEvent(props.event.id)
 const { mutateAsync: restoreEvent, isPending: isRestoring } = useRestoreEvent(props.event.id)
@@ -25,10 +26,14 @@ const { mutateAsync: restoreEvent, isPending: isRestoring } = useRestoreEvent(pr
 const isPending = computed(() => isArchiving.value || isRestoring.value)
 
 async function confirm() {
-  if (isArchived.value) {
-    await restoreEvent()
-  } else {
-    await archiveEvent()
+  try {
+    if (isArchived.value) {
+      await restoreEvent()
+    } else {
+      await archiveEvent()
+    }
+  } catch {
+    return
   }
   emit('done')
   emit('update:show', false)
@@ -66,13 +71,13 @@ async function confirm() {
           <b>Vuelve a Activos.</b>
           <span>El equipo puede volver a subir y editar fotos.</span>
         </div>
-        <div v-if="hasCover" class="aem-row" data-test="restore-cover-row">
+        <div v-if="isPublished" class="aem-row" data-test="restore-published-row">
           <b>Vuelve a la galería.</b>
-          <span>Tiene portada, así que se hace visible de inmediato.</span>
+          <span>Estaba publicado, así que se hace visible de inmediato.</span>
         </div>
-        <div v-else class="aem-row" data-test="restore-cover-row">
-          <b>No volverá a la galería.</b>
-          <span>No tiene portada: seguirá invisible hasta que subas una.</span>
+        <div v-else class="aem-row" data-test="restore-draft-row">
+          <b>Sigue en borrador.</b>
+          <span>No se verá en la galería hasta que lo publiques.</span>
         </div>
       </template>
     </div>

@@ -32,6 +32,7 @@ export function toEventDetail(api: IApiEventDetail): IEventDetail {
     revenue: api.revenue,
     ordersCount: api.ordersCount,
     soldPhotoCount: api.soldPhotoCount,
+    publishedAt: api.publishedAt ? new Date(api.publishedAt) : null,
     createdAt: new Date(api.createdAt),
     updatedAt: new Date(api.updatedAt),
   }

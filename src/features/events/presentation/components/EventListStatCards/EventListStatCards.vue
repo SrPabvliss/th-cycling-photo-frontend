@@ -34,21 +34,19 @@ const isOperador = computed(() => props.role === 'operator')
   <div class="elsc-tiles">
     <div class="elsc-tile">
       <div class="elsc-tile__head">
-        <span class="elsc-tile__label">{{
-          isOperador ? 'Eventos asignados' : 'Activos y visibles'
-        }}</span>
+        <span class="elsc-tile__label">{{ isOperador ? 'Eventos asignados' : 'Publicados' }}</span>
         <span class="elsc-tile__ic elsc-tile__ic--green">
           <NIcon :component="isOperador ? FlagOutline : CheckmarkCircleOutline" :size="17" />
         </span>
       </div>
       <div class="elsc-tile__val elsc-tile__val--green">
-        {{ formatCount(isOperador ? props.stats?.totalEvents : props.stats?.visibleEvents) }}
+        {{ formatCount(isOperador ? props.stats?.totalEvents : props.stats?.publishedEvents) }}
       </div>
       <div class="elsc-tile__note">
         {{
           isOperador
             ? `${formatCount(props.stats?.activeEvents)} activos · ${formatCount(props.stats?.tabs.archived)} archivados`
-            : `de ${formatCount(props.stats?.activeEvents)} activos · el resto no aparece en la galería`
+            : `de ${formatCount(props.stats?.activeEvents)} activos · ${props.stats?.tabs.draft ? 'el resto en borrador' : 'ninguno en borrador'}`
         }}
       </div>
     </div>

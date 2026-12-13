@@ -11,6 +11,7 @@ export type CheckoutProblem =
   | 'cart-missing'
   | 'already-purchased'
   | 'event-unavailable'
+  | 'order-event-unavailable'
   | 'offline'
   | 'network'
   | 'unconfirmed'
@@ -27,8 +28,10 @@ const PROBLEM_BY_KEY: Record<string, CheckoutProblem> = {
   'cart.no_active_cart': 'cart-missing',
   // Photos of an earlier order: the cart, read again, marks them to take them out.
   'cart.photo_already_purchased': 'already-purchased',
-  // The organizer took the event out of sale: its photos stay in the cart to be taken out.
+  // The event stopped being available: its photos leave the cart and the screen says so.
   'cart.event_not_available': 'event-unavailable',
+  // The order exists and is unpaid: the text must not say that no order was created.
+  'payment.event_not_available': 'order-event-unavailable',
 }
 
 interface IApiErrorBody {
@@ -78,8 +81,12 @@ const TEXT: Record<CheckoutProblem, { title: string; text?: string }> = {
     text: 'Quita las marcadas para confirmar. Las encuentras en Mis fotos.',
   },
   'event-unavailable': {
-    title: 'Las fotos de este evento no están disponibles para la compra',
-    text: 'Quítalas de tu carrito. No se creó ningún pedido.',
+    title: 'Este evento dejó de estar disponible',
+    text: 'Retiramos sus fotos de tu carrito. No se creó ningún pedido.',
+  },
+  'order-event-unavailable': {
+    title: 'Este evento dejó de estar disponible',
+    text: 'Tu pedido quedó sin pagar y no se hizo ningún cobro.',
   },
   offline: { title: 'Sin conexión a internet' },
   // The order request got no answer: it may have reached the server and the order exist.

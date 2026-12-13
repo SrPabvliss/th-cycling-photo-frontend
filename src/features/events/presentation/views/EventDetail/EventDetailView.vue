@@ -26,9 +26,19 @@ import CoverUploadModal from './modals/CoverUploadModal.vue'
 import FreezeEventModal from './modals/FreezeEventModal.vue'
 import PhotoQuotaModal from './modals/PhotoQuotaModal.vue'
 import ArchiveEventModal from './modals/ArchiveEventModal.vue'
+import UnpublishEventModal from './modals/UnpublishEventModal.vue'
+import PublishEventModal from '../../components/PublishEventModal/PublishEventModal.vue'
 
-type PickKey = 'edit' | 'configure' | 'gallery' | 'previews' | 'freeze' | 'quota' | 'archive'
-type ModalKey = 'cover' | 'freeze' | 'quota' | 'archive' | null
+type PickKey =
+  | 'edit'
+  | 'configure'
+  | 'gallery'
+  | 'previews'
+  | 'freeze'
+  | 'quota'
+  | 'archive'
+  | 'unpublish'
+type ModalKey = 'cover' | 'freeze' | 'quota' | 'archive' | 'publish' | 'unpublish' | null
 
 const route = useRoute()
 const router = useRouter()
@@ -47,6 +57,7 @@ const isClosedForWork = computed(() => isFrozen.value || isArchived.value)
 const hasEventUpdate = computed(() => has(PERMISSIONS.EVENT_UPDATE))
 
 const canEdit = hasEventUpdate
+const canPublish = computed(() => hasEventUpdate.value && !isArchived.value)
 const canFreeze = computed(() => has(PERMISSIONS.EVENT_FREEZE))
 const canSetQuota = computed(() => has(PERMISSIONS.EVENT_PHOTO_QUOTA_SET))
 const canArchive = computed(() =>
@@ -122,6 +133,7 @@ const PICK_HANDLERS: Record<PickKey, () => void> = {
   freeze: () => (openModal.value = 'freeze'),
   quota: () => (openModal.value = 'quota'),
   archive: () => (openModal.value = 'archive'),
+  unpublish: () => (openModal.value = 'unpublish'),
 }
 
 function handlePick(key: PickKey) {
@@ -161,6 +173,14 @@ function handleArchive() {
   openModal.value = 'archive'
 }
 
+function handlePublish() {
+  openModal.value = 'publish'
+}
+
+function handleUnpublish() {
+  openModal.value = 'unpublish'
+}
+
 function handleUploadCover() {
   openModal.value = 'cover'
 }
@@ -186,6 +206,7 @@ function handleUploadCover() {
           ref="headerRef"
           :event="event"
           :can-edit="canEdit"
+          :can-publish="canPublish"
           :can-freeze="canFreeze"
           :can-set-quota="canSetQuota"
           :can-archive="canArchive"
@@ -222,6 +243,7 @@ function handleUploadCover() {
               class="mobile-action-bar__menu"
               :event="event"
               :can-edit="canEdit"
+              :can-publish="canPublish"
               :can-freeze="canFreeze"
               :can-set-quota="canSetQuota"
               :can-archive="canArchive"
@@ -232,7 +254,12 @@ function handleUploadCover() {
             />
           </div>
 
-          <EventAlerts :event="event" :can-edit="canEdit" @upload-cover="handleUploadCover" />
+          <EventAlerts
+            :event="event"
+            :can-publish="canPublish"
+            @upload-cover="handleUploadCover"
+            @publish="handlePublish"
+          />
           <EventMoneyRow :event="event" />
           <EventQuotaPanel
             :event="event"
@@ -251,9 +278,11 @@ function handleUploadCover() {
           />
           <EventAdminPanel
             :event="event"
+            :can-publish="canPublish"
             :can-freeze="canFreeze"
             :can-set-quota="canSetQuota"
             :can-archive="canArchive"
+            @unpublish="handleUnpublish"
             @freeze="handleAdminFreeze"
             @change-quota="handleChangeQuota"
             @archive="handleArchive"
@@ -261,7 +290,12 @@ function handleUploadCover() {
         </template>
 
         <template v-else>
-          <EventAlerts :event="event" :can-edit="canEdit" @upload-cover="handleUploadCover" />
+          <EventAlerts
+            :event="event"
+            :can-publish="canPublish"
+            @upload-cover="handleUploadCover"
+            @publish="handlePublish"
+          />
           <EventMoneyRow :event="event" />
           <EventQuotaPanel
             :event="event"
@@ -292,9 +326,11 @@ function handleUploadCover() {
 
           <EventAdminPanel
             :event="event"
+            :can-publish="canPublish"
             :can-freeze="canFreeze"
             :can-set-quota="canSetQuota"
             :can-archive="canArchive"
+            @unpublish="handleUnpublish"
             @freeze="handleAdminFreeze"
             @change-quota="handleChangeQuota"
             @archive="handleArchive"
@@ -321,6 +357,18 @@ function handleUploadCover() {
         />
         <ArchiveEventModal
           :show="openModal === 'archive'"
+          :event="event"
+          @update:show="closeModal"
+          @done="closeModal"
+        />
+        <PublishEventModal
+          :show="openModal === 'publish'"
+          :event="event"
+          @update:show="closeModal"
+          @done="closeModal"
+        />
+        <UnpublishEventModal
+          :show="openModal === 'unpublish'"
           :event="event"
           @update:show="closeModal"
           @done="closeModal"

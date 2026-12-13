@@ -18,6 +18,7 @@ import { toEventFormData, toUpdateEventRequest } from '../../../../mappers/event
 import type { IEventFormData, IEventFormExtra } from '../../../../types/event-form.types'
 import EventForm from '../../../components/EventForm/EventForm.vue'
 import EventFormSkeleton from '../../../components/EventFormSkeleton/EventFormSkeleton.vue'
+import { isEventPublished } from '@/shared/utils/event-visibility.utils'
 
 const props = defineProps<{
   slug: string
@@ -125,6 +126,7 @@ async function handleSubmit(formData: IEventFormData, extra: IEventFormExtra) {
       :existing-assets="assets"
       :initial-category-ids="initialCategoryIds"
       :event-id="id"
+      :cover-removable="!isEventPublished(event)"
       :is-submitting="isUpdating"
       submit-label="Guardar Cambios"
       @submit="handleSubmit"

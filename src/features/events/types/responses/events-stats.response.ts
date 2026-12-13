@@ -1,8 +1,8 @@
 /** Counts keyed by tab id — see EVENT_TABS */
 export interface IApiEventsStatsTabs {
   all: number
-  active: number
-  no_cover: number
+  published: number
+  draft: number
   frozen: number
   archived: number
 }
@@ -11,7 +11,7 @@ export interface IApiEventsStatsTabs {
 export interface IApiEventsStats {
   totalEvents: number
   activeEvents: number
-  visibleEvents: number
+  publishedEvents: number
   photosOnline: number
   pendingReview: number
   eventsPendingReview: number
@@ -24,8 +24,8 @@ export interface IApiEventsStats {
 
 export interface IEventsStatsTabs {
   all: number
-  active: number
-  no_cover: number
+  published: number
+  draft: number
   frozen: number
   archived: number
 }
@@ -34,7 +34,7 @@ export interface IEventsStatsTabs {
 export interface IEventsStats {
   totalEvents: number
   activeEvents: number
-  visibleEvents: number
+  publishedEvents: number
   photosOnline: number
   pendingReview: number
   eventsPendingReview: number

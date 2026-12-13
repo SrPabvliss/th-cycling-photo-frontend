@@ -40,6 +40,8 @@ const props = defineProps<{
   initialCategoryIds?: number[]
   /** Set when editing: the category catalog is the event organizer's. */
   eventId?: string | null
+  /** False when the cover cannot be removed (a published event keeps one). */
+  coverRemovable?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -282,6 +284,7 @@ const eventTypeOptions = computed(
       <div class="assets-grid">
         <AssetUploadZone
           asset-type="cover_image"
+          :removable="coverRemovable !== false"
           :current-url="assetPreviews.getAssetUrl('cover_image')"
           :focal-x="assetPreviews.getFocalPoint('cover_image').focalX"
           :focal-y="assetPreviews.getFocalPoint('cover_image').focalY"

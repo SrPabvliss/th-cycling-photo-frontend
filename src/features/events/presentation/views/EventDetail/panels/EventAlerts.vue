@@ -2,31 +2,30 @@
 import { computed, ref } from 'vue'
 import { NButton, NIcon } from 'naive-ui'
 import {
-  AlertCircleOutline,
   ArchiveOutline,
   BanOutline,
   CloudUploadOutline,
+  EyeOffOutline,
   SnowOutline,
 } from '@vicons/ionicons5'
 
 import { formatDate } from '@/shared/utils/date.utils'
+import { isEventPublished } from '@/shared/utils/event-visibility.utils'
 import ArchivedInfoModal from '../../../components/ArchivedInfoModal/ArchivedInfoModal.vue'
 import FrozenInfoModal from '../../../components/FrozenInfoModal/FrozenInfoModal.vue'
 import type { IEventDetail } from '../../../../types/responses/event-detail.response'
 import { formatNumber } from '@/shared/utils/format.utils'
 
-const props = defineProps<{ event: IEventDetail; canEdit: boolean }>()
+const props = defineProps<{ event: IEventDetail; canPublish: boolean }>()
 
-const emit = defineEmits<{ 'upload-cover': [] }>()
+const emit = defineEmits<{ 'upload-cover': []; publish: [] }>()
 
 const isFrozenInfoOpen = ref(false)
 const isArchivedInfoOpen = ref(false)
 
-const isClosedForWork = computed(() => props.event.isFrozen || props.event.status === 'archived')
+const isDraft = computed(() => props.event.status !== 'archived' && !isEventPublished(props.event))
 
-const hasNoCover = computed(
-  () => props.event.status === 'active' && props.event.coverImageSlug === null,
-)
+const hasCover = computed(() => props.event.coverImageSlug !== null)
 
 const isQuotaExhausted = computed(
   () =>
@@ -41,7 +40,7 @@ const deletedPhotos = computed(() =>
 
 const hasAny = computed(
   () =>
-    hasNoCover.value ||
+    isDraft.value ||
     props.event.isFrozen ||
     props.event.status === 'archived' ||
     isQuotaExhausted.value,
@@ -50,26 +49,37 @@ const hasAny = computed(
 
 <template>
   <div v-if="hasAny" class="alerts" data-test="alerts">
-    <div v-if="hasNoCover" class="alert alert--red" data-test="alert-cover">
-      <NIcon :component="AlertCircleOutline" :size="17" />
+    <div v-if="isDraft" class="alert alert--blue" data-test="alert-draft">
+      <NIcon :component="EyeOffOutline" :size="17" />
       <div class="alert__text">
-        <b>Sin imagen de portada: nadie puede comprar sus fotos.</b>
-        <span>
-          La galería pública solo muestra eventos activos con portada. Este evento está activo y
-          publicado, pero es inalcanzable: no aparece en la galería, no se puede llegar a su carrito
-          y no vende una sola foto.
+        <b>Este evento está en borrador.</b>
+        <span v-if="hasCover">
+          Solo lo ve tu equipo. Cuando esté listo, publícalo para que aparezca en la galería y se
+          puedan comprar sus fotos.
         </span>
+        <span v-else>Solo lo ve tu equipo. Para publicarlo falta la portada.</span>
       </div>
-      <NButton
-        v-if="canEdit && !isClosedForWork"
-        type="error"
-        size="small"
-        data-test="alert-upload-cover"
-        @click="emit('upload-cover')"
-      >
-        <template #icon><NIcon :component="CloudUploadOutline" /></template>
-        Subir portada
-      </NButton>
+      <template v-if="canPublish">
+        <NButton
+          v-if="!hasCover && !event.isFrozen"
+          type="primary"
+          size="small"
+          data-test="alert-upload-cover"
+          @click="emit('upload-cover')"
+        >
+          <template #icon><NIcon :component="CloudUploadOutline" /></template>
+          Subir portada
+        </NButton>
+        <NButton
+          type="primary"
+          size="small"
+          :disabled="!hasCover"
+          data-test="alert-publish"
+          @click="emit('publish')"
+        >
+          Publicar evento
+        </NButton>
+      </template>
     </div>
 
     <div v-if="event.isFrozen" class="alert alert--blue" data-test="alert-frozen">

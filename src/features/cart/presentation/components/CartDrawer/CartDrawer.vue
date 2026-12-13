@@ -8,7 +8,7 @@ import { useSessionClosedScreen } from '@/core/layout/client/session-closed'
 import { checkoutPath, ROUTE_PATHS } from '@/core/navigation/route-paths'
 import HouseSpot from '@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
 import { usePriceSheet } from '@/features/pricing/composables/use-price-sheet'
-import { useCartActions, useCartState } from '@/shared/cart'
+import { useCartActions, useCartRemovalNotices, useCartState } from '@/shared/cart'
 import { EmptyState } from '@/shared/components/empty-state'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import { LoadBoundary, problemCopy, TtSkeleton } from '@/shared/components/loading'
@@ -30,6 +30,7 @@ const SKELETON_THUMBS = 4
 const cartStore = useCartStore()
 const session = useSessionStore()
 const cart = useCartState()
+const removal = useCartRemovalNotices()
 // After the session expired the cart of the account stays with the account: until photos are
 // chosen without one, the drawer says the session closed. Once there are, it shows them, with a
 // short notice to sign in again.
@@ -101,6 +102,15 @@ const events = computed(() =>
 
 const boughtText = checkoutProblemText('already-purchased')
 
+// Events that stopped being available took their photos out: each says so once, until closed.
+const removedNotices = computed(() =>
+  removal.notices.value.map((notice) => ({
+    ...notice,
+    title: `Retiramos ${notice.photoCount} ${notice.photoCount === 1 ? 'foto' : 'fotos'} de tu carrito`,
+    text: `El evento ${notice.eventName} dejó de estar disponible.`,
+  })),
+)
+
 function explainPrices() {
   const only = cart.groups.value.length === 1 ? cart.groups.value[0] : null
   priceSheet.open(only ? only.photos.length : 0)
@@ -136,8 +146,21 @@ function explainPrices() {
         <!-- The session expired with the cart on screen: say so, it is not an empty cart. -->
         <SessionExpiredNotice v-if="showsOnlyExpiry" @leave="close" />
 
+        <!-- Outside the boundary: it shows over the empty cart too, which is where it ends up. -->
+        <template v-if="!showsOnlyExpiry">
+          <FormAlert
+            v-for="notice in removedNotices"
+            :key="notice.eventId"
+            data-test="cart-removed-notice"
+            tone="info"
+            :title="notice.title"
+            :text="notice.text"
+            :on-dismiss="() => removal.dismiss(notice.eventId)"
+          />
+        </template>
+
         <LoadBoundary
-          v-else
+          v-if="!showsOnlyExpiry"
           :status="cart.status.value"
           :empty="cart.groups.value.length === 0"
           :refreshing="cart.status.value === 'error' && cart.isFetching.value"

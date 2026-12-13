@@ -13,6 +13,7 @@ import {
 } from '@vicons/ionicons5'
 
 import { env } from '@/core/config/env'
+import { isEventOnSale, isEventPublished } from '@/shared/utils/event-visibility.utils'
 import { getAssetPresetUrl } from '@/shared/utils/cdn.utils'
 import { useRemoveAsset } from '@/features/event-assets/composables/mutations/use-remove-asset'
 import type { IEventDetail } from '../../../../types/responses/event-detail.response'
@@ -26,14 +27,13 @@ const canManage = computed(() => props.canEdit && !isClosedForWork.value)
 
 const hasCover = computed(() => props.event.coverImageSlug !== null)
 
-const isVisible = computed(
-  () => props.event.status === 'active' && props.event.coverImageSlug !== null,
-)
+const isPublished = computed(() => isEventPublished(props.event))
+const isArchived = computed(() => props.event.status === 'archived')
+const isVisible = computed(() => isEventOnSale(props.event))
 
-const linkWarning = computed(() => {
-  if (!hasCover.value) return 'Sin portada, el enlace no abre'
-  return 'Archivado, el enlace no abre'
-})
+const linkWarning = computed(() =>
+  isPublished.value ? 'Archivado, el enlace no abre' : 'Se abre al publicar',
+)
 
 const coverUrl = computed(() =>
   props.event.coverImageSlug ? getAssetPresetUrl(props.event.coverImageSlug, 'cover-lg') : null,
@@ -44,17 +44,16 @@ const publicUrl = computed(() => `${env.VITE_APP_BASE_URL}/gallery/${props.event
 const { mutate: removeAsset, isPending: isRemoving } = useRemoveAsset(props.event.id)
 
 const statusTitle = computed(() => {
-  if (!hasCover.value) return 'No visible: no vende'
-  return props.event.status === 'archived' ? 'Tiene portada' : 'Visible en la galería'
+  if (isVisible.value) return 'Visible en la galería'
+  return hasCover.value ? 'Tiene portada' : 'Sin portada'
 })
 
 const statusDescription = computed(() => {
-  if (!hasCover.value) {
-    return 'Mientras no tenga portada, el evento no aparece en la galería y ningún comprador puede llegar a sus fotos.'
-  }
-  return props.event.status === 'archived'
+  if (isVisible.value) return 'Aparece en la galería pública y sus fotos se pueden comprar.'
+  if (!hasCover.value) return 'Súbela para poder publicar el evento.'
+  return isArchived.value && isPublished.value
     ? 'Al restaurarlo vuelve a la galería con esta portada.'
-    : 'Aparece en la galería pública y sus fotos se pueden comprar.'
+    : 'Se mostrará en la galería cuando publiques el evento.'
 })
 
 const { copy: copyPublicUrl, copied } = useClipboard({ source: publicUrl })
@@ -103,6 +102,7 @@ const { copy: copyPublicUrl, copied } = useClipboard({ source: publicUrl })
               Reemplazar
             </NButton>
             <NButton
+              v-if="!isPublished"
               size="small"
               :loading="isRemoving"
               data-test="cover-remove"

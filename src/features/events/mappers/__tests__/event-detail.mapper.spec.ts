@@ -34,6 +34,7 @@ function makeApiDetail(overrides: Partial<IApiEventDetail> = {}): IApiEventDetai
     revenue: '196.00',
     ordersCount: 36,
     soldPhotoCount: 72,
+    publishedAt: '2026-04-10T08:00:00.000Z',
     createdAt: '2026-04-01T00:00:00.000Z',
     updatedAt: '2026-04-02T00:00:00.000Z',
     ...overrides,
@@ -70,6 +71,11 @@ describe('toEventDetail', () => {
     const without = toEventDetail(makeApiDetail({ frozenAt: null, lastUploadAt: null }))
     expect(without.frozenAt).toBeNull()
     expect(without.lastUploadAt).toBeNull()
+  })
+
+  it('parses publishedAt and leaves it null for a draft', () => {
+    expect(toEventDetail(makeApiDetail()).publishedAt).toEqual(new Date('2026-04-10T08:00:00.000Z'))
+    expect(toEventDetail(makeApiDetail({ publishedAt: null })).publishedAt).toBeNull()
   })
 
   it('accepts an event that consumed no contract', () => {

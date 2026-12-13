@@ -28,6 +28,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   retry: [target: 'coverImage' | 'categories']
   'go-to-event': []
+  'upload-photos': []
   'create-another': []
 }>()
 
@@ -46,10 +47,10 @@ const hasFailures = computed(() => failedCount.value > 0)
 
 const heading = computed(() => {
   const count = failedCount.value
-  if (count === 0) return 'Evento creado'
+  if (count === 0) return 'Evento creado en borrador'
   const word = PENDING_WORDS[count] ?? String(count)
   const noun = pluralize(count, 'cosa pendiente', 'cosas pendientes')
-  return `Evento creado, con ${word} ${noun}`
+  return `Evento creado en borrador, con ${word} ${noun}`
 })
 
 const photoQuotaLabel = computed(() =>
@@ -73,6 +74,7 @@ const slotSummary = computed(() => {
     </span>
     <h2 data-test="confirmation-heading">{{ heading }}</h2>
     <p>{{ eventName }} · {{ eventDateRangeLabel }}</p>
+    <p>Todavía no se ve en la galería. Sube las fotos y publícalo cuando esté listo.</p>
 
     <ul class="ce-receipt">
       <li class="ok" data-test="line-event">
@@ -167,7 +169,10 @@ const slotSummary = computed(() => {
     </ul>
 
     <div class="ce-acts">
-      <NButton type="primary" @click="emit('go-to-event')">Ir al evento</NButton>
+      <NButton type="primary" data-test="upload-photos" @click="emit('upload-photos')">
+        Subir fotos
+      </NButton>
+      <NButton @click="emit('go-to-event')">Ir al evento</NButton>
       <NButton @click="emit('create-another')">Crear otro evento</NButton>
     </div>
   </div>

@@ -2,8 +2,8 @@ import type { EventSort, EventTab } from '../types/requests/event-filters.reques
 
 export const TAB_LABELS: Record<EventTab, string> = {
   all: 'Todos',
-  active: 'Activos',
-  no_cover: 'Sin portada',
+  published: 'Publicados',
+  draft: 'Borradores',
   frozen: 'Congelados',
   archived: 'Archivados',
 }

@@ -8,8 +8,8 @@ import type {
 function toEventsStatsTabs(tabs: IApiEventsStatsTabs): IEventsStatsTabs {
   return {
     all: tabs.all,
-    active: tabs.active,
-    no_cover: tabs.no_cover,
+    published: tabs.published,
+    draft: tabs.draft,
     frozen: tabs.frozen,
     archived: tabs.archived,
   }
@@ -19,7 +19,7 @@ export function toEventsStats(api: IApiEventsStats): IEventsStats {
   return {
     totalEvents: api.totalEvents,
     activeEvents: api.activeEvents,
-    visibleEvents: api.visibleEvents,
+    publishedEvents: api.publishedEvents,
     photosOnline: api.photosOnline,
     pendingReview: api.pendingReview,
     eventsPendingReview: api.eventsPendingReview,
