@@ -8,6 +8,22 @@ vi.mock('@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
   default: (await import('@/features/house-spots/testing/spot-stubs')).HouseSpotStub,
 }))
 
+const flags = reactive<Record<string, boolean>>({})
+vi.mock('@/core/feature-flags', () => ({
+  useFeatureFlag: (key: string) => computed(() => flags[key] === true),
+}))
+
+// The entry to the recap: its flag is on and, for a signed-in person, they have one.
+const recapEntry = reactive({ signedIn: true, available: true })
+vi.mock('@/features/recap/composables/use-recap-entry', () => ({
+  useRecapEntry: (key: string, options: { forVisitors?: boolean } = {}) =>
+    computed(
+      () =>
+        flags[key] === true &&
+        (recapEntry.signedIn ? recapEntry.available : options.forVisitors === true),
+    ),
+}))
+
 import MyOrdersView from './MyOrdersView.vue'
 
 const state = reactive({
@@ -50,7 +66,7 @@ const order = (id: string, orderState: MyOrderState = 'ready'): IMyOrderListItem
 })
 
 const mounted: { unmount(): void }[] = []
-async function mountView() {
+async function mountView(path = '/account/orders') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -58,7 +74,7 @@ async function mountView() {
       { path: '/:any(.*)*', component: { render: () => null } },
     ],
   })
-  await router.push('/account/orders')
+  await router.push(path)
   mounted.push(
     mount(
       { template: '<RouterView />' },
@@ -87,6 +103,8 @@ describe('MyOrdersView', () => {
     refetch.mockReset()
     fetchNextPage.mockReset()
     setVisibility('visible')
+    flags['recap-2026'] = false
+    Object.assign(recapEntry, { signedIn: true, available: true })
   })
   afterEach(() => {
     while (mounted.length) mounted.pop()!.unmount()
@@ -195,5 +213,67 @@ describe('MyOrdersView', () => {
     await vi.advanceTimersByTimeAsync(45_000)
 
     expect(refetch).not.toHaveBeenCalled()
+  })
+
+  describe('with a recap to show', () => {
+    it('stays as it was while the recap is off, even if the address asks for it', async () => {
+      state.orders = [order('a')]
+      const wrapper = await mountView('/account/orders?tab=recaps')
+
+      expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
+      expect(wrapper.find('h1').text()).toBe('Mis fotos')
+      expect(wrapper.find('[data-test="recaps"]').exists()).toBe(false)
+      expect(wrapper.text()).toContain('Evento a')
+    })
+
+    it('hides the Recaps tab when the flag is on but the person has no recap', async () => {
+      flags['recap-2026'] = true
+      recapEntry.available = false
+      const wrapper = await mountView('/account/orders?tab=recaps')
+
+      expect(wrapper.find('h1').text()).toBe('Mis fotos')
+      expect(wrapper.find('[role="tablist"]').exists()).toBe(false)
+      expect(wrapper.find('[data-test="recaps"]').exists()).toBe(false)
+    })
+
+    it('opens on the purchases, with the switch to the recaps', async () => {
+      flags['recap-2026'] = true
+      state.orders = [order('a')]
+      const wrapper = await mountView()
+
+      const tabs = wrapper.findAll('[role="tab"]')
+      expect(tabs.map((tab) => tab.text())).toEqual(['Compras', 'Recaps'])
+      expect(tabs[0]!.attributes('aria-selected')).toBe('true')
+      expect(wrapper.find('h1').text()).toBe('Mis fotos')
+      expect(wrapper.text()).toContain('Evento a')
+    })
+
+    it('shows the recap and the house ad under its own title, and goes back', async () => {
+      flags['recap-2026'] = true
+      state.orders = [order('a')]
+      const wrapper = await mountView()
+
+      await wrapper.findAll('[role="tab"]')[1]!.trigger('click')
+      await flushPromises()
+
+      expect(wrapper.find('h1').text()).toBe('Mis recaps')
+      const recaps = wrapper.find('[data-test="recaps"]')
+      expect(recaps.text()).toContain('Tu recap 2026')
+      expect(recaps.find('a').text()).toBe('Ver mi recap')
+      expect(wrapper.text()).not.toContain('Evento a')
+
+      await wrapper.findAll('[role="tab"]')[0]!.trigger('click')
+      await flushPromises()
+      expect(wrapper.find('h1').text()).toBe('Mis fotos')
+      expect(wrapper.text()).toContain('Evento a')
+    })
+
+    it('opens straight on the recaps when the address says so', async () => {
+      flags['recap-2026'] = true
+      const wrapper = await mountView('/account/orders?tab=recaps')
+
+      expect(wrapper.find('h1').text()).toBe('Mis recaps')
+      expect(wrapper.findAll('[role="tab"]')[1]!.attributes('aria-selected')).toBe('true')
+    })
   })
 })

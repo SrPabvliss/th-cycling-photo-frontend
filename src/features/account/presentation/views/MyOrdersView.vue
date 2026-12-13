@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { NButton } from 'naive-ui'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useOnline } from '@/core/network/use-online'
 import { ROUTE_PATHS } from '@/core/navigation/route-paths'
 import HouseSpot from '@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
 import { spotIndexAfter } from '@/features/house-spots/utils/spot-placement'
+import RecapStrip from '@/features/recap/presentation/components/RecapStrip/RecapStrip.vue'
+import { useRecapEntry } from '@/features/recap/composables/use-recap-entry'
+import { RECAPS_TAB } from '@/features/recap/recap-destination'
 import { EmptyState } from '@/shared/components/empty-state'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import { loadAlertCopy, LoadBoundary } from '@/shared/components/loading'
@@ -14,6 +18,7 @@ import { useVisiblePolling } from '@/shared/composables/use-visible-polling'
 import { useMyOrdersQuery } from '../../composables/queries/use-my-orders'
 import OrderRow from '../components/OrderRow/OrderRow.vue'
 import OrderRowSkeleton from '../components/OrderRowSkeleton/OrderRowSkeleton.vue'
+import SectionSwitch from '../components/SectionSwitch/SectionSwitch.vue'
 
 const SKELETON_ROWS = 4
 const NEXT_PAGE_SKELETONS = 2
@@ -21,6 +26,25 @@ const NEXT_PAGE_SKELETONS = 2
 const SAY_THE_END_FROM = 7
 /** While a payment is being confirmed, the list is read again this often. */
 const CONFIRMING_POLL_MS = 15_000
+
+// With a recap to show (the feature is on and this person has one), the screen has two sections
+// and the address says which one is open.
+const hasRecaps = useRecapEntry('recap-2026')
+const route = useRoute()
+const router = useRouter()
+const SECTIONS = [
+  { value: 'orders', label: 'Compras' },
+  { value: RECAPS_TAB, label: 'Recaps' },
+] as const
+type Section = (typeof SECTIONS)[number]['value']
+const section = computed<Section>(() =>
+  hasRecaps.value && route.query.tab === RECAPS_TAB ? RECAPS_TAB : 'orders',
+)
+function openSection(value: string) {
+  const query = { ...route.query }
+  delete query.tab
+  void router.replace({ query: value === RECAPS_TAB ? { ...query, tab: RECAPS_TAB } : query })
+}
 
 const {
   status,
@@ -64,9 +88,25 @@ const moreProblem = computed(() =>
 
 <template>
   <div class="my-orders">
-    <h1 class="my-orders__title">Mis fotos</h1>
+    <div class="my-orders__head">
+      <h1 class="my-orders__title">{{ section === RECAPS_TAB ? 'Mis recaps' : 'Mis fotos' }}</h1>
+      <SectionSwitch
+        v-if="hasRecaps"
+        class="my-orders__switch"
+        label="Secciones de Mis fotos"
+        :options="SECTIONS"
+        :model-value="section"
+        @update:model-value="openSection"
+      />
+    </div>
+
+    <div v-if="section === RECAPS_TAB" class="my-orders__list" data-test="recaps">
+      <RecapStrip class="my-orders__spot" />
+      <HouseSpot class="my-orders__spot" format="AB" :seed="SPOT_SEED" />
+    </div>
 
     <LoadBoundary
+      v-else
       :status="listStatus"
       :empty="orders.length === 0"
       :refreshing="status === 'error' && isFetching"
