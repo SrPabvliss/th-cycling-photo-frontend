@@ -11,6 +11,26 @@ vi.mock('@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
 const online = ref(true)
 vi.mock('@/core/network/use-online', () => ({ useOnline: () => online }))
 
+const flags = reactive<Record<string, boolean>>({})
+vi.mock('@/core/feature-flags', () => ({
+  useFeatureFlag: (key: string) => computed(() => flags[key] === true),
+}))
+
+// The entry to the recap: its flag is on and, for a signed-in person, they have one.
+const recapEntry = reactive({ signedIn: true, available: true })
+vi.mock('@/features/recap/composables/use-recap-entry', () => ({
+  useRecapEntry: (key: string, options: { forVisitors?: boolean } = {}) =>
+    computed(
+      () =>
+        flags[key] === true &&
+        (recapEntry.signedIn ? recapEntry.available : options.forVisitors === true),
+    ),
+}))
+
+vi.mock('@/features/recap/presentation/components/RecapBanner/RecapBanner.vue', () => ({
+  default: { template: '<section>Tu 2026 ya está listo</section>' },
+}))
+
 import LandingView from './LandingView.vue'
 
 type Status = 'pending' | 'error' | 'success'
@@ -41,8 +61,19 @@ vi.mock('@/shared/public-events', async (importOriginal) => ({
         },
 }))
 
+interface ITier {
+  minQty: number
+  maxQty: number | null
+  pricePerPhoto: number
+}
+const pricing = reactive({ tiers: undefined as ITier[] | undefined })
 vi.mock('@/shared/pricing/use-pricing-tiers', () => ({
-  usePricingTiersQuery: () => ({ data: computed(() => undefined), isError: computed(() => false) }),
+  usePricingTiersQuery: () => ({
+    data: computed(() =>
+      pricing.tiers ? { currency: 'USD', source: 'default', tiers: pricing.tiers } : undefined,
+    ),
+    isError: computed(() => false),
+  }),
 }))
 
 function event(slug: string): IPublicEventListItem {
@@ -91,6 +122,10 @@ describe('LandingView', () => {
       events: [event('a'), event('b')],
     })
     refetchRecent.mockClear()
+    pricing.tiers = undefined
+    flags['landing-ad-before-pricing'] = false
+    flags['recap-2026-banner'] = false
+    Object.assign(recapEntry, { signedIn: true, available: true })
   })
   afterEach(() => {
     vi.useRealTimers()
@@ -107,6 +142,57 @@ describe('LandingView', () => {
     expect(ad.element.nextElementSibling?.classList.contains('landing__manifesto')).toBe(true)
     expect(ad.element.previousElementSibling?.textContent).toContain('Eventos recientes')
     expect(ad.classes()).toContain('landing__band')
+  })
+
+  it('puts the price band before the house ad, and after it while the feature flag is on', async () => {
+    pricing.tiers = [
+      { minQty: 1, maxQty: 2, pricePerPhoto: 4 },
+      { minQty: 3, maxQty: null, pricePerPhoto: 3 },
+    ]
+    const wrapper = await mountView()
+    const bands = () =>
+      wrapper
+        .findAll('.landing__band')
+        .map((band) =>
+          band.classes().includes('price-band') ? 'price' : band.attributes('data-test'),
+        )
+        .filter(Boolean)
+
+    expect(bands()).toEqual(['price', 'house-spot'])
+
+    flags['landing-ad-before-pricing'] = true
+    await flushPromises()
+
+    expect(bands()).toEqual(['house-spot', 'price'])
+  })
+
+  it('puts the recap banner above the recent events only while its feature flag is on', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.find('[data-test="recap-banner"]').exists()).toBe(false)
+
+    flags['recap-2026-banner'] = true
+    await flushPromises()
+
+    const banner = wrapper.get('[data-test="recap-banner"]')
+    expect(banner.text()).toContain('Tu 2026 ya está listo')
+    expect(banner.element.previousElementSibling?.classList.contains('landing__finder')).toBe(true)
+    expect(banner.element.nextElementSibling?.textContent).toContain('Eventos recientes')
+  })
+
+  it('hides the banner for a signed-in person without a recap', async () => {
+    flags['recap-2026-banner'] = true
+    recapEntry.available = false
+    const wrapper = await mountView()
+
+    expect(wrapper.find('[data-test="recap-banner"]').exists()).toBe(false)
+  })
+
+  it('still shows the banner to a visitor, who is asked to sign in', async () => {
+    flags['recap-2026-banner'] = true
+    Object.assign(recapEntry, { signedIn: false, available: false })
+    const wrapper = await mountView()
+
+    expect(wrapper.find('[data-test="recap-banner"]').exists()).toBe(true)
   })
 
   it('opens with the hero and the finder', async () => {

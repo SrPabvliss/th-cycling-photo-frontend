@@ -30,6 +30,7 @@ import { contractRoutes } from '@/features/contracts/routes'
 import { organizerRoutes } from '@/features/organizers/routes'
 import { paymentRoutes } from '@/features/payments/routes'
 import { tenantProfileRoutes } from '@/features/tenant-profile/routes'
+import { recapRoutes } from '@/features/recap/routes'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -60,6 +61,8 @@ const router = createRouter({
         ...standaloneRoutes,
       ],
     },
+    // The recap takes the whole screen: no header, no tab bar.
+    ...recapRoutes,
     ...inPanelArea(reviewRoutes),
     ...inPanelArea(retouchWorkspaceRoutes),
     {

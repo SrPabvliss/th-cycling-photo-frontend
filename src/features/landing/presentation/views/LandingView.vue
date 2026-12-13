@@ -3,8 +3,11 @@ import { computed } from 'vue'
 
 import heroImage from '@/assets/landing/hero.webp'
 import { problemKind } from '@/core/http/problem-kind'
+import { useFeatureFlag } from '@/core/feature-flags'
 import { ROUTE_PATHS } from '@/core/navigation/route-paths'
 import HouseSpot from '@/features/house-spots/presentation/components/HouseSpot/HouseSpot.vue'
+import { useRecapEntry } from '@/features/recap/composables/use-recap-entry'
+import RecapBanner from '@/features/recap/presentation/components/RecapBanner/RecapBanner.vue'
 import { ErrorState, useLoadPhase } from '@/shared/components/loading'
 import {
   PublicEventCard,
@@ -32,6 +35,10 @@ const hasFailed = computed(
 )
 // Loaded and nothing to show: the whole section goes, title included.
 const hasRecentSection = computed(() => status.value !== 'success' || recentEvents.value.length > 0)
+
+const isAdBeforePricing = useFeatureFlag('landing-ad-before-pricing')
+// A visitor sees it too (it asks them to sign in); a signed-in person only with a recap to open.
+const hasRecapBanner = useRecapEntry('recap-2026-banner', { forVisitors: true })
 </script>
 
 <template>
@@ -54,6 +61,10 @@ const hasRecentSection = computed(() => status.value !== 'success' || recentEven
     </section>
 
     <PhotoFinder class="landing__finder" />
+
+    <div v-if="hasRecapBanner" class="landing__band" data-test="recap-banner">
+      <RecapBanner />
+    </div>
 
     <section v-if="hasRecentSection" class="landing__band">
       <div class="landing__band-head">
@@ -86,10 +97,12 @@ const hasRecentSection = computed(() => status.value !== 'success' || recentEven
       </div>
     </section>
 
-    <PriceBand class="landing__band" />
+    <PriceBand v-if="!isAdBeforePricing" class="landing__band" />
 
     <!-- House ad in its own band (demo seed 3); gone without a trace if it cannot be shown. -->
     <HouseSpot class="landing__band" format="AB" :seed="3" />
+
+    <PriceBand v-if="isAdBeforePricing" class="landing__band" />
 
     <section class="landing__manifesto">
       <div class="landing__manifesto-inner">

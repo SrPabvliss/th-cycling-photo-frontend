@@ -10,18 +10,28 @@ vi.mock('@/core/http/axios-client', () => ({
 }))
 
 vi.mock('@tanstack/vue-query', () => ({
-  useMutation: (options: { mutationFn: (v: unknown) => unknown; onSuccess?: () => void }) => ({
+  useMutation: (options: {
+    mutationFn: (v: unknown) => unknown
+    onSuccess?: () => void
+    onSettled?: () => void
+  }) => ({
     mutateAsync: async (v: unknown) => {
-      const result = await options.mutationFn(v)
-      options.onSuccess?.()
-      return result
+      try {
+        const result = await options.mutationFn(v)
+        options.onSuccess?.()
+        return result
+      } finally {
+        options.onSettled?.()
+      }
     },
   }),
   useQueryClient: () => ({ invalidateQueries }),
 }))
 
 import { useArchiveEvent } from '../mutations/use-archive-event'
+import { usePublishEvent } from '../mutations/use-publish-event'
 import { useRestoreEvent } from '../mutations/use-restore-event'
+import { useUnpublishEvent } from '../mutations/use-unpublish-event'
 import { useUpdateEventPhotoQuota } from '../mutations/use-update-event-photo-quota'
 
 describe('event administration mutations', () => {
@@ -41,6 +51,34 @@ describe('event administration mutations', () => {
     await useRestoreEvent('e1').mutateAsync()
 
     expect(patch).toHaveBeenCalledWith('/events/e1/restore')
+  })
+
+  it('publishes through PATCH /events/:id/publish with no body', async () => {
+    await usePublishEvent('e1').mutateAsync()
+
+    expect(patch).toHaveBeenCalledWith('/events/e1/publish')
+  })
+
+  it('unpublishes through PATCH /events/:id/unpublish with no body', async () => {
+    await useUnpublishEvent('e1').mutateAsync()
+
+    expect(patch).toHaveBeenCalledWith('/events/e1/unpublish')
+  })
+
+  it('publish and unpublish invalidate the event cache', async () => {
+    await usePublishEvent('e1').mutateAsync()
+    await useUnpublishEvent('e1').mutateAsync()
+
+    expect(invalidateQueries).toHaveBeenCalledTimes(2)
+  })
+
+  it('publish and unpublish refresh the event cache even when the server refuses', async () => {
+    patch.mockRejectedValue(new Error('refused'))
+
+    await expect(usePublishEvent('e1').mutateAsync()).rejects.toThrow('refused')
+    await expect(useUnpublishEvent('e1').mutateAsync()).rejects.toThrow('refused')
+
+    expect(invalidateQueries).toHaveBeenCalledTimes(2)
   })
 
   it('sends the new quota as a number', async () => {
@@ -78,8 +116,7 @@ describe('event administration mutations', () => {
 
     try {
       await useArchiveEvent('e1').mutateAsync()
-    } catch {
-    }
+    } catch {}
 
     expect(invalidateQueries).not.toHaveBeenCalled()
   })

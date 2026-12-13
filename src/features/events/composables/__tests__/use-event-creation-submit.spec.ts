@@ -311,7 +311,9 @@ describe('useEventCreationSubmit', () => {
     expect(createPayoutMethod).not.toHaveBeenCalled()
     expect(updateTenantProfile).not.toHaveBeenCalled()
     expect(createEvent).toHaveBeenCalledTimes(1)
-    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe('Evento creado')
+    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe(
+      'Evento creado en borrador',
+    )
   })
 
   it('neither asks for the password nor writes the profile for empty items left on save to profile', async () => {
@@ -433,7 +435,7 @@ describe('useEventCreationSubmit', () => {
 
     expect(createEvent).toHaveBeenCalledTimes(1)
     expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe(
-      'Evento creado, con una cosa pendiente',
+      'Evento creado en borrador, con una cosa pendiente',
     )
     expect(wrapper.get('[data-test="line-event"]').classes()).toContain('ok')
     expect(wrapper.get('[data-test="line-cover"]').classes()).toContain('bad')
@@ -454,7 +456,9 @@ describe('useEventCreationSubmit', () => {
     expect(assignCategories).not.toHaveBeenCalled()
     expect(wrapper.get('[data-test="line-cover"]').classes()).toContain('skip')
     expect(wrapper.get('[data-test="line-categories"]').classes()).toContain('skip')
-    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe('Evento creado')
+    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe(
+      'Evento creado en borrador',
+    )
   })
 
   it('confirms the watermark onto the profile only when its checkbox is on', async () => {
@@ -516,7 +520,9 @@ describe('useEventCreationSubmit', () => {
     await flushPromises()
 
     expect(createEvent).toHaveBeenCalledTimes(1)
-    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe('Evento creado')
+    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe(
+      'Evento creado en borrador',
+    )
   })
 
   it('creates a new method when the payout draft changed after a failed creation', async () => {
@@ -600,7 +606,7 @@ describe('useEventCreationSubmit', () => {
     expect(line.text()).toContain('Tu perfil no se actualizó')
     expect(line.text()).toContain('la marca de agua')
     expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe(
-      'Evento creado, con una cosa pendiente',
+      'Evento creado en borrador, con una cosa pendiente',
     )
   })
 
@@ -613,7 +619,9 @@ describe('useEventCreationSubmit', () => {
     expect(updateTenantProfile).not.toHaveBeenCalled()
     expect(confirmWatermark).not.toHaveBeenCalled()
     expect(wrapper.find('[data-test="line-profile"]').exists()).toBe(false)
-    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe('Evento creado')
+    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe(
+      'Evento creado en borrador',
+    )
   })
 
   it('reports on the confirmation when the profile write succeeded', async () => {
@@ -629,7 +637,9 @@ describe('useEventCreationSubmit', () => {
     expect(line.classes()).toContain('ok')
     expect(line.text()).toContain('Perfil actualizado')
     expect(line.text()).toContain('la marca de agua')
-    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe('Evento creado')
+    expect(wrapper.get('[data-test="confirmation-heading"]').text()).toBe(
+      'Evento creado en borrador',
+    )
   })
 
   it('surfaces event.no_contract_available as the slot-exhausted modal', async () => {

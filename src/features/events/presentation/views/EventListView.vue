@@ -5,6 +5,7 @@ import { NButton, NIcon, NResult, NSpin } from 'naive-ui'
 import { BanOutline } from '@vicons/ionicons5'
 
 import { PERMISSIONS } from '@/core/auth/permissions'
+import { usePermissions } from '@/core/auth/use-permissions'
 import { useSessionStore } from '@/core/auth/stores/session.store'
 import { ROUTE_NAMES } from '@/core/navigation/route-names'
 import { useOrganizersListQuery } from '@/features/organizers/composables/queries/use-organizers-list'
@@ -40,8 +41,8 @@ import NewEventCard from '../components/NewEventCard/NewEventCard.vue'
 import FirstRun from '../components/EventEmptyStates/FirstRun.vue'
 import NoResults from '../components/EventEmptyStates/NoResults.vue'
 import OperatorEmpty from '../components/EventEmptyStates/OperatorEmpty.vue'
-import NoCoverNote from '../components/EventEmptyStates/NoCoverNote.vue'
 import NoQuotaNote from '../components/EventEmptyStates/NoQuotaNote.vue'
+import PublishEventModal from '../components/PublishEventModal/PublishEventModal.vue'
 import { formatNumber, pluralize } from '@/shared/utils/format.utils'
 
 const SUBTITLES: Record<EventRole, string> = {
@@ -49,6 +50,9 @@ const SUBTITLES: Record<EventRole, string> = {
   organizer: 'Los eventos de {organizador}',
   operator: 'Los eventos en los que te asignaron',
 }
+
+const { has } = usePermissions()
+const canPublishEvents = computed(() => has(PERMISSIONS.EVENT_UPDATE))
 
 const router = useRouter()
 const route = useRoute()
@@ -156,6 +160,18 @@ function handleUpload(slug: string) {
   router.push({ name: ROUTE_NAMES.PHOTOS_UPLOAD, params: { slug } })
 }
 
+const eventToPublish = ref<IEventListItem | null>(null)
+const isPublishOpen = computed({
+  get: () => eventToPublish.value !== null,
+  set: (value: boolean) => {
+    if (!value) eventToPublish.value = null
+  },
+})
+
+function handlePublish(event: IEventListItem) {
+  eventToPublish.value = event
+}
+
 function handleCreate() {
   router.push({ name: EVENT_ROUTE_NAMES.CREATE })
 }
@@ -215,8 +231,6 @@ function handleCreate() {
         </template>
 
         <template v-else>
-          <NoCoverNote v-if="filters.tab === 'no_cover'" :count="stats?.tabs.no_cover ?? 0" />
-
           <div v-if="resultsCount != null" class="events-result-line">
             <b>{{ formatNumber(resultsCount) }}</b>
             {{ pluralize(resultsCount, 'evento', 'eventos') }}
@@ -240,8 +254,10 @@ function handleCreate() {
               :key="event.id"
               :event="event"
               :role="role"
+              :can-publish="canPublishEvents"
               @view="handleView"
               @upload="handleUpload"
+              @publish="handlePublish"
             />
           </div>
 
@@ -256,6 +272,7 @@ function handleCreate() {
                 :key="event.id"
                 :event="event"
                 :role="role"
+                :can-publish="canPublishEvents"
                 @view="handleView"
                 @upload="handleUpload"
               />
@@ -271,6 +288,12 @@ function handleCreate() {
         </template>
       </div>
     </div>
+
+    <PublishEventModal
+      v-if="eventToPublish"
+      v-model:show="isPublishOpen"
+      :event="{ id: eventToPublish.id, photoCount: eventToPublish.photoCount }"
+    />
   </div>
 </template>
 

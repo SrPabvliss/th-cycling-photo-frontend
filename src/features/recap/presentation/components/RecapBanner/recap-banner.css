@@ -1,0 +1,83 @@
+/* Home entry to the recap. Sizes follow the piece's own width, so it reads the same at every
+ * width of its two shapes. */
+.recap-call {
+  aspect-ratio: 2 / 1;
+  border-radius: var(--tt-radius-m);
+}
+
+.recap-call--wide {
+  aspect-ratio: 1136 / 227;
+  border-radius: var(--tt-radius-l);
+}
+
+.recap-call__words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(var(--tt-space-1), 1.7cqw, var(--tt-space-3));
+  block-size: 100%;
+  padding: 0 4cqw 6cqw;
+  text-align: center;
+}
+
+.recap-call--wide .recap-call__words {
+  gap: clamp(var(--tt-space-1), 0.9cqw, var(--tt-space-3));
+  padding: 0 var(--tt-space-7);
+}
+
+.recap-call__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--tt-space-2);
+  margin: 0;
+  font-size: clamp(10px, 2.8cqw, 14px);
+}
+
+.recap-call--wide .recap-call__eyebrow {
+  font-size: clamp(10px, 1.06cqw, 12px);
+}
+
+.recap-call__helmet {
+  flex: none;
+  display: block;
+  inline-size: 1.8em;
+  block-size: 1.8em;
+}
+
+.recap-call__helmet :deep(svg) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.recap-call__title {
+  font-size: clamp(19px, 5.3cqw, 34px);
+  line-height: 1.04;
+}
+
+.recap-call--wide .recap-call__title {
+  font-size: clamp(22px, 3.35cqw, 38px);
+  line-height: 1.02;
+}
+
+/* The 2:1 piece has no room for a second line of words. */
+.recap-call__lead {
+  display: none;
+  margin: 0;
+  color: #d6e4f2;
+  font-size: clamp(13px, 1.41cqw, 16px);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.recap-call__action {
+  margin-block-start: var(--tt-space-1);
+  font-size: 15px;
+}
+
+@container (min-width: 900px) {
+  .recap-call--wide .recap-call__lead {
+    display: block;
+  }
+}

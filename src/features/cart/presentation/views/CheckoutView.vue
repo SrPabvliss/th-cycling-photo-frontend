@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMediaQuery } from '@vueuse/core'
 import { NButton } from 'naive-ui'
@@ -12,7 +12,7 @@ import HouseSpot from '@/features/house-spots/presentation/components/HouseSpot/
 import BillingAccountForm from '@/features/account/presentation/components/BillingAccountForm/BillingAccountForm.vue'
 import BillingAccountPicker from '@/features/account/presentation/components/BillingAccountPicker/BillingAccountPicker.vue'
 import BillingCard from '@/features/account/presentation/components/BillingCard/BillingCard.vue'
-import { useCartState } from '@/shared/cart'
+import { useCartRemovalNotices, useCartState } from '@/shared/cart'
 import BillingSheet from '@/shared/components/BillingSheet/BillingSheet.vue'
 import { EmptyState } from '@/shared/components/empty-state'
 import { LoadBoundary, TtSkeleton } from '@/shared/components/loading'
@@ -27,6 +27,7 @@ import { useCheckoutDraftStore } from '../../stores/checkout-draft.store'
 import { usePlaceOrder } from '../../composables/use-place-order'
 import CheckoutProblemAlert from '@/shared/components/CheckoutProblemAlert/CheckoutProblemAlert.vue'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
+import EventUnavailableState from '../components/EventUnavailableState/EventUnavailableState.vue'
 import CheckoutSummary from '../components/CheckoutSummary/CheckoutSummary.vue'
 
 const SKELETON_THUMBS = 3
@@ -103,7 +104,51 @@ const confirmLabel = computed(() => {
 })
 
 // --- Placing the order ---
-const { place, isPlacing, problem } = usePlaceOrder()
+const { place, isPlacing, problem, reset: resetPlaceOrder } = usePlaceOrder()
+
+// --- The event stopped being available ---
+// Either the server refused the order for it, or the buyer arrives with no photos of the event and
+// a notice that they were taken out. Closing the notice (below) must not undo the screen, so once
+// it is shown for this event it stays.
+const { notices, isSettled: noticesSettled, dismiss } = useCartRemovalNotices()
+// With the session expired the screen shows that instead: the notice stays for when it can be seen.
+const hasEventUnavailable = computed(
+  () =>
+    !session.expired &&
+    (problem.value === 'event-unavailable' ||
+      (cart.status.value === 'success' &&
+        !group.value &&
+        notices.value.some((notice) => notice.eventId === eventId.value))),
+)
+// No photos for this event yet may only mean the notices have not answered: keep loading.
+const boundaryStatus = computed(() =>
+  cart.status.value === 'success' && !group.value && !noticesSettled.value
+    ? 'pending'
+    : cart.status.value,
+)
+const unavailableFor = ref<string | null>(null)
+const showsEventUnavailable = computed(
+  () => unavailableFor.value === eventId.value && !session.expired,
+)
+
+// The views are not keyed by route: going from one event's checkout to another's must not carry
+// the first one's unavailable screen or refusal over.
+watch(eventId, () => {
+  unavailableFor.value = null
+  resetPlaceOrder()
+})
+
+watch(
+  hasEventUnavailable,
+  (unavailable) => {
+    if (!unavailable || unavailableFor.value === eventId.value) return
+    unavailableFor.value = eventId.value
+    // The buyer was told: the notice is done, and the cart is read again without those photos.
+    void dismiss(eventId.value)
+    void cart.refetch()
+  },
+  { immediate: true },
+)
 
 // The server answered from data this screen no longer agrees with: read it again.
 watch(
@@ -160,19 +205,22 @@ async function confirm() {
 
 <template>
   <div class="checkout">
-    <div class="checkout__title-row">
+    <div v-if="!showsEventUnavailable" class="checkout__title-row">
       <RouterLink class="checkout__back" :to="galleryPath" aria-label="Volver a la galería">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
       </RouterLink>
       <h1 class="checkout__title">Confirmar pedido</h1>
     </div>
 
+    <!-- Before the empty order: its photos were taken out, which is not the same as having none. -->
+    <EventUnavailableState v-if="showsEventUnavailable" />
+
     <!-- The session expired with the order on screen: say so, it is not an order without photos. -->
-    <SessionExpiredNotice v-if="session.expired" />
+    <SessionExpiredNotice v-else-if="session.expired" />
 
     <LoadBoundary
       v-else
-      :status="cart.status.value"
+      :status="boundaryStatus"
       :empty="!group"
       :refreshing="cart.status.value === 'error' && cart.isFetching.value"
       what="tu carrito"

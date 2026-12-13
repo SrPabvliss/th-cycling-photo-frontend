@@ -13,6 +13,7 @@ import { usePricingTiersQuery } from '@/shared/pricing/use-pricing-tiers'
 import type { PaymentMethod } from '@/shared/types/payment-method.types'
 import { usePlaceOrder } from '../../composables/use-place-order'
 import { useCheckoutDraftStore } from '../../stores/checkout-draft.store'
+import EventUnavailableState from '../components/EventUnavailableState/EventUnavailableState.vue'
 import CheckoutProblemAlert from '@/shared/components/CheckoutProblemAlert/CheckoutProblemAlert.vue'
 
 interface IMethodOption {
@@ -90,6 +91,8 @@ const photosGone = computed(
 // Nothing to choose here without photos, billing data or cards: back to the confirm screen,
 // which says what is missing. Decided only once each answer is in.
 const sendBack = computed(() => {
+  // The unavailable screen is the answer: nothing here is left to go back for.
+  if (problem.value === 'event-unavailable') return false
   if (!billingAccountId.value) return true
   if (cart.status.value === 'success' && !group.value && !photosGone.value) return true
   if (isBillingLoaded.value) {
@@ -98,6 +101,11 @@ const sendBack = computed(() => {
   }
   return paymentOptions.value?.cardAvailable === false
 })
+// The event stopped being available: its photos left the cart, so it is read again.
+watch(problem, (current) => {
+  if (current === 'event-unavailable') void cart.refetch()
+})
+
 // Set when this screen navigates on: the route it leaves for has none of this screen's data.
 let leaving = false
 watch(
@@ -173,7 +181,9 @@ async function proceed() {
 </script>
 
 <template>
-  <div v-if="draft" class="payment-method">
+  <EventUnavailableState v-if="problem === 'event-unavailable'" />
+
+  <div v-else-if="draft" class="payment-method">
     <div class="payment-method__title-row">
       <RouterLink class="payment-method__back" :to="checkout" aria-label="Volver al pedido">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>

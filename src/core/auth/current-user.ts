@@ -1,3 +1,5 @@
+import type { FeatureFlags } from '@/core/feature-flags/feature-flags'
+
 export type PermissionTemplate = 'platform_admin' | 'platform_staff' | 'tenant' | 'customer'
 
 export interface IApiCurrentUser {
@@ -19,6 +21,8 @@ export interface IApiCurrentUser {
   communityEmails?: boolean
   /** Community emails can be offered (false for minors by birth date). */
   communityEmailsAvailable?: boolean
+  /** Every feature flag evaluated for this user. */
+  featureFlags?: FeatureFlags
 }
 
 export interface ICurrentUser {
@@ -38,4 +42,5 @@ export interface ICurrentUser {
   pendingPrompts: string[]
   communityEmails: boolean
   communityEmailsAvailable: boolean
+  featureFlags: FeatureFlags
 }

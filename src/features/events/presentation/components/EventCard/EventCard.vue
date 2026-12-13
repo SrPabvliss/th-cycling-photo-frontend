@@ -19,6 +19,7 @@ import { formatDate } from '@/shared/utils/date.utils'
 import { formatLocation } from '@/shared/utils/location.utils'
 import { getAssetPresetUrl } from '@/shared/utils/cdn.utils'
 import { formatCurrency } from '@/shared/utils/currency.utils'
+import { isEventOnSale, isEventPublished } from '@/shared/utils/event-visibility.utils'
 import FrozenBadge from '../FrozenBadge/FrozenBadge.vue'
 import type { EventRole } from '../../../types/event-role'
 import type { IEventListItem } from '../../../types/responses/event-list.response'
@@ -28,11 +29,14 @@ const NEAR_QUOTA_PERCENT = 85
 const props = defineProps<{
   event: IEventListItem
   role: EventRole
+  /** Whether the viewer may publish events (event.update). */
+  canPublish: boolean
 }>()
 
 const emit = defineEmits<{
   view: [slug: IEventListItem['slug']]
   upload: [slug: IEventListItem['slug']]
+  publish: [event: IEventListItem]
 }>()
 
 const displayLocation = computed(() => formatLocation(props.event))
@@ -104,8 +108,16 @@ const organizerInitials = computed(() =>
     .toUpperCase(),
 )
 
-const isPublic = computed(
-  () => props.event.status === 'active' && props.event.coverImageSlug !== null,
+const isPublic = computed(() => isEventOnSale(props.event))
+
+const isDraft = computed(() => !props.event.isArchived && !isEventPublished(props.event))
+
+const showPublish = computed(
+  () =>
+    props.canPublish &&
+    isDraft.value &&
+    props.event.coverImageSlug !== null &&
+    props.event.photoCount > 0,
 )
 
 const publicUrl = computed(() => `${env.VITE_APP_BASE_URL}/gallery/${props.event.slug}`)
@@ -119,13 +131,17 @@ function handleView() {
 function handleUpload() {
   emit('upload', props.event.slug)
 }
+
+function handlePublish() {
+  emit('publish', props.event)
+}
 </script>
 
 <template>
   <article
     class="ev-card"
     :class="{
-      'ev-card--blocked': event.alert === 'no_cover' || event.alert === 'quota_exhausted',
+      'ev-card--blocked': isQuotaExhausted,
       'ev-card--archived': event.isArchived,
     }"
     @click="handleView"
@@ -148,13 +164,14 @@ function handleUpload() {
       <div class="ev-cover__chips">
         <FrozenBadge v-if="event.isFrozen" variant="overlay" />
         <span v-if="event.isArchived" class="ev-chip ev-chip--archived">Archivado</span>
+        <span v-if="isDraft" class="ev-chip ev-chip--draft">Borrador</span>
       </div>
 
       <template v-if="showNoCover">
         <span class="ev-cover__empty">
           <NIcon :component="ImageOutline" :size="17" />
           <b>Sin portada</b>
-          <i>no aparece en la galería</i>
+          <i>{{ isDraft ? 'súbela para poder publicar' : 'no aparece en la galería' }}</i>
         </span>
       </template>
       <template v-else>
@@ -280,6 +297,15 @@ function handleUpload() {
         <button v-else type="button" class="ev-btn ev-btn--ghost" @click.stop="handleView">
           Ver detalle
           <NIcon :component="ChevronForward" :size="14" />
+        </button>
+        <button
+          v-if="showPublish"
+          type="button"
+          class="ev-btn ev-btn--solid"
+          data-test="event-card-publish"
+          @click.stop="handlePublish"
+        >
+          Publicar
         </button>
       </div>
     </div>

@@ -16,6 +16,8 @@ const props = defineProps<{
   /** A retry is on its way: the button takes no more presses. */
   retrying?: boolean
   onRetry?: () => void
+  /** Listening for it adds a close button at the top right: the message can be put away. */
+  onDismiss?: () => void
 }>()
 
 const slots = useSlots()
@@ -66,6 +68,16 @@ const isWarning = computed(() => props.tone !== 'info')
         </button>
       </div>
     </div>
+    <button
+      v-if="onDismiss"
+      type="button"
+      class="form-alert__dismiss"
+      aria-label="Cerrar aviso"
+      data-test="form-alert-dismiss"
+      @click="onDismiss()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+    </button>
   </div>
 </template>
 
@@ -191,6 +203,32 @@ const isWarning = computed(() => props.tone !== 'info')
 .form-alert__out:disabled {
   cursor: progress;
   opacity: 0.6;
+}
+
+.form-alert__dismiss {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tt-control-s);
+  block-size: var(--tt-control-s);
+  /* The corner of the padding is the button's: it sits level with the first line. */
+  margin: calc(var(--tt-space-1) * -1) calc(var(--tt-space-1) * -1) 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tt-radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.form-alert__dismiss svg {
+  inline-size: var(--tt-icon-m);
+  block-size: var(--tt-icon-m);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .form-alert__body :deep(a) {

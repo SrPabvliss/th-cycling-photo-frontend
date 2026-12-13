@@ -51,16 +51,6 @@
   color: var(--tt-primary);
 }
 
-.et-tab--warn .et-tab__n {
-  background: rgba(239, 68, 68, 0.14);
-  color: var(--tt-error);
-}
-
-.et-tab--warn.et-tab--on .et-tab__n {
-  background: rgba(239, 68, 68, 0.18);
-  color: var(--tt-error);
-}
-
 @media (max-width: 767px) {
   .et-tabs {
     padding: 0 14px;

@@ -7,15 +7,25 @@ import { CloudUploadOutline, CreateOutline, EllipsisHorizontalOutline } from '@v
 
 import { formatDate, formatRelativeTime } from '@/shared/utils/date.utils'
 import { formatLocation } from '@/shared/utils/location.utils'
+import { isEventPublished } from '@/shared/utils/event-visibility.utils'
 import { EVENT_ROUTE_NAMES } from '../../../../routes'
 import type { IEventDetail } from '../../../../types/responses/event-detail.response'
 import EventActionMenu from './EventActionMenu.vue'
 
-type PickKey = 'edit' | 'configure' | 'gallery' | 'previews' | 'freeze' | 'quota' | 'archive'
+type PickKey =
+  | 'edit'
+  | 'configure'
+  | 'gallery'
+  | 'previews'
+  | 'freeze'
+  | 'quota'
+  | 'archive'
+  | 'unpublish'
 
 const props = defineProps<{
   event: IEventDetail
   canEdit: boolean
+  canPublish: boolean
   canFreeze: boolean
   canSetQuota: boolean
   canArchive: boolean
@@ -46,18 +56,14 @@ const locationLabel = computed(() => formatLocation(props.event) ?? 'Sin ubicaci
 const isArchived = computed(() => props.event.status === 'archived')
 const isFrozen = computed(() => props.event.isFrozen)
 
-const isVisibleInGallery = computed(
-  () => props.event.status === 'active' && props.event.coverImageSlug !== null,
-)
-
 const stateTagLabel = computed(() => {
   if (isArchived.value) return 'Archivado'
-  return isVisibleInGallery.value ? 'Visible en la galería' : 'No visible'
+  return isEventPublished(props.event) ? 'Publicado' : 'Borrador'
 })
 
 const stateTagType = computed(() => {
   if (isArchived.value) return 'default'
-  return isVisibleInGallery.value ? 'success' : 'warning'
+  return isEventPublished(props.event) ? 'success' : 'warning'
 })
 
 const blockedLabel = computed(() => {
@@ -141,6 +147,7 @@ function handlePick(key: PickKey) {
             class="event-header__menu"
             :event="event"
             :can-edit="canEdit"
+            :can-publish="canPublish"
             :can-freeze="canFreeze"
             :can-set-quota="canSetQuota"
             :can-archive="canArchive"

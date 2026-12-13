@@ -59,6 +59,9 @@ export const ROUTE_NAMES = {
   PAYMENT_CONFIRMED: 'payment-confirmed',
   PAYMENT_BOX: 'payment-box',
 
+  // Recap: full screen, nothing of the app shows over it
+  RECAP: 'recap',
+
   // Photos
   PHOTOS_GALLERY: 'photos-gallery',
   PHOTOS_UPLOAD: 'photos-upload',

@@ -15,11 +15,7 @@ const emit = defineEmits<{
 
 function countFor(tab: EventTab): string {
   if (props.counts == null) return '—'
-  return formatNumber(props.counts[tab])
-}
-
-function isWarn(tab: EventTab): boolean {
-  return tab === 'no_cover' && (props.counts?.no_cover ?? 0) > 0
+  return formatNumber(props.counts[tab] ?? 0)
 }
 
 function select(tab: EventTab) {
@@ -34,7 +30,7 @@ function select(tab: EventTab) {
       :key="tab"
       type="button"
       class="et-tab"
-      :class="{ 'et-tab--on': active === tab, 'et-tab--warn': isWarn(tab) }"
+      :class="{ 'et-tab--on': active === tab }"
       @click="select(tab)"
     >
       {{ TAB_LABELS[tab] }}<span class="et-tab__n">{{ countFor(tab) }}</span>

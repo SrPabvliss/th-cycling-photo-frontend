@@ -13,6 +13,7 @@ const COUNTRIES_BASE = '/countries'
 const PHOTO_CATEGORIES_BASE = '/photo-categories'
 const OPERATOR_BASE = '/operator'
 const PRICING_BASE = '/pricing'
+const FEATURE_FLAGS_BASE = '/feature-flags'
 const PAYMENTS_BASE = '/payments'
 const BUYERS_BASE = '/buyers'
 const ORGANIZERS_BASE = '/organizers'
@@ -54,6 +55,10 @@ export const API_ROUTES = {
     DEFAULT: (billingAccountId: string) => `/users/me/billing-accounts/${billingAccountId}/default`,
     BY_ID: (billingAccountId: string) => `/users/me/billing-accounts/${billingAccountId}`,
   },
+  MY_RECAP: {
+    BASE: (year: number) => `/recaps/${year}/me`,
+    AVAILABILITY: (year: number) => `/recaps/${year}/me/availability`,
+  },
   MY_PROFILE: {
     BASE: '/users/me',
     AVATAR_PRESIGNED_URL: '/users/me/avatar/presigned-url',
@@ -72,6 +77,8 @@ export const API_ROUTES = {
     FREEZE: (id: string) => `${EVENTS_BASE}/${id}/freeze`,
     ARCHIVE: (id: string) => `${EVENTS_BASE}/${id}/archive`,
     RESTORE: (id: string) => `${EVENTS_BASE}/${id}/restore`,
+    PUBLISH: (id: string) => `${EVENTS_BASE}/${id}/publish`,
+    UNPUBLISH: (id: string) => `${EVENTS_BASE}/${id}/unpublish`,
     PHOTO_QUOTA: (id: string) => `${EVENTS_BASE}/${id}/photo-quota`,
     REVIEW_QUEUE: (eventId: string) => `${EVENTS_BASE}/${eventId}/review-queue`,
     CONFIGURATION_PRESET: `${EVENTS_BASE}/configuration/preset`,
@@ -212,6 +219,8 @@ export const API_ROUTES = {
     REMOVE_ITEM: (photoId: string) => `/cart/items/${photoId}`,
     MERGE: '/cart/merge',
     CHECKOUT: '/cart/checkout',
+    REMOVAL_NOTICES: '/cart/removal-notices',
+    REMOVAL_NOTICES_SEEN: '/cart/removal-notices/seen',
   },
   MAIL: {
     BASE: MAIL_BASE,
@@ -258,6 +267,9 @@ export const API_ROUTES = {
   PRICING: {
     BASE: PRICING_BASE,
     TIERS: `${PRICING_BASE}/tiers`,
+  },
+  FEATURE_FLAGS: {
+    BASE: FEATURE_FLAGS_BASE,
   },
   PAYMENTS: {
     BASE: PAYMENTS_BASE,

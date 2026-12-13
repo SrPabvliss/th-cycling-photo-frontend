@@ -74,14 +74,17 @@ describe('VerifyEmailPrompt', () => {
     expect(w.text()).not.toContain('Verificar ahora')
   })
 
-  it.each([['cart-checkout'], ['payment-box'], ['payment-return'], ['account-verify-email']])(
-    'does not show on the %s route',
-    (routeName) => {
-      currentRouteName.value = routeName
-      const w = mountPrompt()
-      expect(w.text()).not.toContain('Verificar ahora')
-    },
-  )
+  it.each([
+    ['cart-checkout'],
+    ['payment-box'],
+    ['payment-return'],
+    ['account-verify-email'],
+    ['recap'],
+  ])('does not show on the %s route', (routeName) => {
+    currentRouteName.value = routeName
+    const w = mountPrompt()
+    expect(w.text()).not.toContain('Verificar ahora')
+  })
 
   it('calls the snooze mutation and hides when "Más tarde" is clicked', async () => {
     const w = mountPrompt()

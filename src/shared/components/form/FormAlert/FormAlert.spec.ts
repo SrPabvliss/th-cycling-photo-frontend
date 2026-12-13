@@ -53,6 +53,23 @@ describe('FormAlert', () => {
     expect(wrapper.find('button').exists()).toBe(false)
   })
 
+  it('has no close button unless someone listens for it', () => {
+    const wrapper = mount(FormAlert, { props: { tone: 'info', title: 'Aviso' } })
+
+    expect(wrapper.find('[data-test="form-alert-dismiss"]').exists()).toBe(false)
+  })
+
+  it('puts the message away when its close button is pressed', async () => {
+    const onDismiss = vi.fn()
+    const wrapper = mount(FormAlert, { props: { tone: 'info', title: 'Aviso', onDismiss } })
+
+    const button = wrapper.get('[data-test="form-alert-dismiss"]')
+    expect(button.attributes('aria-label')).toBe('Cerrar aviso')
+    await button.trigger('click')
+
+    expect(onDismiss).toHaveBeenCalledTimes(1)
+  })
+
   it('offers to retry when asked to', async () => {
     const onRetry = vi.fn()
     const wrapper = mount(FormAlert, {

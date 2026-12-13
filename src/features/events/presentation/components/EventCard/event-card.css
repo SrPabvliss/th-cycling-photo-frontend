@@ -99,6 +99,12 @@
   color: #d0d0d0;
 }
 
+.ev-chip--draft {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--tt-neutral-dark);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
 .ev-cover__photos {
   position: absolute;
   bottom: 0;

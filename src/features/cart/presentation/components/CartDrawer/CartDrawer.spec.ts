@@ -30,6 +30,12 @@ const cart = reactive({
 const pricing = reactive({ hasTiers: true })
 const remove = vi.fn()
 const refetch = vi.fn()
+const removal = reactive({
+  list: [] as { eventId: string; eventName: string; photoCount: number }[],
+})
+const dismiss = vi.fn(async (eventId: string) => {
+  removal.list = removal.list.filter((notice) => notice.eventId !== eventId)
+})
 
 vi.mock('@/shared/cart', () => ({
   useCartState: () => ({
@@ -40,6 +46,11 @@ vi.mock('@/shared/cart', () => ({
     refetch,
   }),
   useCartActions: () => ({ toggle: vi.fn(), remove, isBusy: () => false }),
+  useCartRemovalNotices: () => ({
+    notices: computed(() => removal.list),
+    isSettled: computed(() => true),
+    dismiss,
+  }),
 }))
 vi.mock('@/shared/pricing/use-pricing-tiers', () => ({
   usePricingTiersQuery: () => ({
@@ -110,6 +121,8 @@ describe('CartDrawer', () => {
     pricing.hasTiers = true
     remove.mockClear()
     refetch.mockClear()
+    dismiss.mockClear()
+    removal.list = []
     usePriceSheet().close()
   })
   afterEach(() => {
@@ -165,6 +178,57 @@ describe('CartDrawer', () => {
     expect(wrapper.text()).not.toContain('Tu carrito está vacío')
     await vi.advanceTimersByTimeAsync(400)
     expect(wrapper.find('.cart-drawer__skeleton').exists()).toBe(true)
+  })
+
+  describe('notice of photos taken out', () => {
+    const NOTICE = { eventId: 'e9', eventName: 'Mama Rumi', photoCount: 3 }
+
+    it('says what left the cart, with the cart still shown', async () => {
+      cart.groups = [group('e1', 2)]
+      removal.list = [NOTICE]
+      const { wrapper } = await open()
+
+      const notice = wrapper.get('[data-test="cart-removed-notice"]')
+      expect(notice.text()).toContain('Retiramos 3 fotos de tu carrito')
+      expect(notice.text()).toContain('El evento Mama Rumi dejó de estar disponible.')
+      expect(sections(wrapper)).toHaveLength(1)
+    })
+
+    it('says "foto" for a single photo', async () => {
+      removal.list = [{ ...NOTICE, photoCount: 1 }]
+      const { wrapper } = await open()
+
+      expect(wrapper.get('[data-test="cart-removed-notice"]').text()).toContain(
+        'Retiramos 1 foto de tu carrito',
+      )
+    })
+
+    it('shows over the empty cart, where the buyer ends up', async () => {
+      removal.list = [NOTICE]
+      const { wrapper } = await open()
+
+      expect(wrapper.find('[data-test="cart-removed-notice"]').exists()).toBe(true)
+      expect(wrapper.text()).toContain('Tu carrito está vacío')
+    })
+
+    it('is dismissed on the server and leaves the drawer', async () => {
+      removal.list = [NOTICE]
+      const { wrapper } = await open()
+
+      await wrapper.get('[data-test="form-alert-dismiss"]').trigger('click')
+      await flushPromises()
+
+      expect(dismiss).toHaveBeenCalledWith('e9')
+      expect(wrapper.find('[data-test="cart-removed-notice"]').exists()).toBe(false)
+    })
+
+    it('stays out of the way of the session notice', async () => {
+      useSessionStore().expireSession()
+      removal.list = [NOTICE]
+      const { wrapper } = await open()
+
+      expect(wrapper.find('[data-test="cart-removed-notice"]').exists()).toBe(false)
+    })
   })
 
   it('closes when the session closes on a screen that needs it: that screen says it once', async () => {
