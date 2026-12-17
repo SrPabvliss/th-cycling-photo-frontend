@@ -364,9 +364,9 @@ describe('CartDrawer', () => {
     const { wrapper } = await open()
 
     expect(sections(wrapper)[0]!.get('.cart-drawer__unit').text()).toBe('$3,00 c/u')
-    expect(sections(wrapper)[0]!.get('.cart-drawer__total').text()).toBe('$9,00')
+    expect(sections(wrapper)[0]!.get('.cart-drawer__total').text()).toBe('$9,00 USD')
     expect(sections(wrapper)[1]!.get('.cart-drawer__unit').text()).toBe('$4,00 c/u')
-    expect(sections(wrapper)[1]!.get('.cart-drawer__total').text()).toBe('$4,00')
+    expect(sections(wrapper)[1]!.get('.cart-drawer__total').text()).toBe('$4,00 USD')
   })
 
   it('takes a photo out, and keeps the price block while the total changes', async () => {
@@ -387,7 +387,7 @@ describe('CartDrawer', () => {
     )
 
     expect(sections(wrapper)[0]!.get('.cart-drawer__price').element).toBe(priceBlock)
-    expect(sections(wrapper)[0]!.get('.cart-drawer__total').text()).toBe('$8,00')
+    expect(sections(wrapper)[0]!.get('.cart-drawer__total').text()).toBe('$8,00 USD')
     expect(wrapper.text()).not.toContain('Calculando precio')
   })
 

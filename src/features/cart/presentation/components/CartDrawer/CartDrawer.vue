@@ -15,7 +15,7 @@ import { LoadBoundary, problemCopy, TtSkeleton } from '@/shared/components/loadi
 import SessionExpiredNotice from '@/shared/components/SessionExpiredNotice/SessionExpiredNotice.vue'
 import { useDialogFocus } from '@/shared/composables/use-dialog-focus'
 import { quotePhotos } from '@/shared/pricing/quote'
-import { formatMoney } from '@/shared/pricing/tier-cards'
+import { formatMoney, formatTotal } from '@/shared/pricing/tier-cards'
 import { usePricingTiersQuery } from '@/shared/pricing/use-pricing-tiers'
 import { useCartStore } from '@/shared/stores/cart.store'
 import { checkoutProblemText } from '@/shared/utils/checkout-error'
@@ -89,7 +89,7 @@ const events = computed(() =>
       group,
       count: `${count} ${count === 1 ? 'foto' : 'fotos'}`,
       unit: quote ? `${money(quote.unitPrice)} c/u` : null,
-      total: quote ? money(quote.total) : null,
+      total: quote ? formatTotal(quote.total, pricing.value?.currency ?? '') : null,
       // Photos of an earlier order cannot be ordered again: out first, then the order goes on.
       hasBought: group.photos.some((photo) => photo.alreadyPurchased),
       // The checkout asks for a session to confirm: without one, sign in first and come back.

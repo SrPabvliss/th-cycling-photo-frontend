@@ -33,6 +33,12 @@ export function formatMoney(amount: number, currency: string): string {
   }
 }
 
+/** A total a buyer from another country cannot mistake for their own currency: "$4,00 USD". */
+export function formatTotal(amount: number, currency: string): string {
+  const money = formatMoney(amount, currency)
+  return money.startsWith(currency) ? money : `${money} ${currency}`
+}
+
 const byQuantity = (a: IPriceTier, b: IPriceTier) => a.minQty - b.minQty
 
 /** Quantities of a tier, short: "1–2", "10+". */

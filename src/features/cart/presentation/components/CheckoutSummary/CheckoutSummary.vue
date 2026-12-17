@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { usePriceSheet } from '@/features/pricing/composables/use-price-sheet'
 import { useCartActions } from '@/shared/cart'
 import { quotePhotos, sortTiers } from '@/shared/pricing/quote'
-import { formatMoney } from '@/shared/pricing/tier-cards'
+import { formatMoney, formatTotal } from '@/shared/pricing/tier-cards'
 import { nextTierText } from '@/shared/pricing/tier-text'
 import { usePricingTiersQuery } from '@/shared/pricing/use-pricing-tiers'
 import PhotoListViewer from '@/shared/photo-viewer/PhotoListViewer.vue'
@@ -107,7 +107,9 @@ const nextTier = computed(() =>
         <span class="order-summary__muted">
           Total · {{ count }} {{ count === 1 ? 'foto' : 'fotos' }}
         </span>
-        <span class="order-summary__total">{{ money(quote.total) }}</span>
+        <span class="order-summary__total">{{
+          formatTotal(quote.total, pricing?.currency ?? '')
+        }}</span>
       </div>
     </div>
     <p v-else class="order-summary__muted">{{ count }} {{ count === 1 ? 'foto' : 'fotos' }}</p>

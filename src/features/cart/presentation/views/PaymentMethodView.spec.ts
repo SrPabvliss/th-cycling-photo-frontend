@@ -177,7 +177,7 @@ describe('PaymentMethodView', () => {
 
     expect(wrapper.get('h1').text()).toBe('Método de pago')
     expect(wrapper.get('.payment-method__total').text()).toContain('Total · 3 fotos')
-    expect(wrapper.get('.payment-method__amount').text()).toBe('$9,00')
+    expect(wrapper.get('.payment-method__amount').text()).toBe('$9,00 USD')
     expect(wrapper.get('[role="radiogroup"]').attributes('aria-label')).toBe('Método de pago')
     expect(card(wrapper).text()).toContain('Pagas ahora y descargas tus fotos de inmediato.')
     expect(transfer(wrapper).text()).toContain(
