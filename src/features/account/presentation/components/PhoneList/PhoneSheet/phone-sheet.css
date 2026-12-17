@@ -9,6 +9,12 @@
   width: 100%;
 }
 
+.phone-sheet__phone-error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--tt-error, #d03050);
+}
+
 .phone-sheet__whatsapp-row {
   display: flex;
   align-items: center;

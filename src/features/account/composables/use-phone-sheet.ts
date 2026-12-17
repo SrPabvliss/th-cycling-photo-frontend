@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useMessage } from 'naive-ui'
 
 import { useAddPhone } from './mutations/use-add-phone'
@@ -15,6 +15,8 @@ interface ISheetState {
   isWhatsapp: boolean
   makePrimary: boolean
 }
+
+const INVALID_NUMBER = 'Ese número no es un celular válido.'
 
 export function usePhoneSheet() {
   const message = useMessage()
@@ -34,6 +36,8 @@ export function usePhoneSheet() {
     isWhatsapp: true,
     makePrimary: false,
   })
+
+  const numberError = ref<string | null>(null)
 
   const sheetTitle = computed(() => (isAddMode.value ? 'Agregar teléfono' : 'Editar teléfono'))
 
@@ -55,9 +59,11 @@ export function usePhoneSheet() {
     editingPhone.value = phone
     sheetForm.phoneNumber = phone.phoneNumber
     sheetForm.label = phone.label ?? ''
+    // Only until the sheet is sent: by then the input itself is asked.
     sheetForm.isValid = true
     sheetForm.isWhatsapp = phone.isWhatsapp
     sheetForm.makePrimary = false
+    numberError.value = null
     isSheetOpen.value = true
   }
 
@@ -69,6 +75,7 @@ export function usePhoneSheet() {
     sheetForm.isValid = false
     sheetForm.isWhatsapp = true
     sheetForm.makePrimary = false
+    numberError.value = null
     isSheetOpen.value = true
   }
 
@@ -76,7 +83,14 @@ export function usePhoneSheet() {
     isSheetOpen.value = false
   }
 
+  // Writing drops the error.
+  watch(
+    () => sheetForm.phoneNumber,
+    () => (numberError.value = null),
+  )
+
   async function submitAdd() {
+    if (!sheetForm.isValid) numberError.value = INVALID_NUMBER
     if (!canSubmitSheet.value) return
 
     try {
@@ -96,8 +110,12 @@ export function usePhoneSheet() {
     const phone = editingPhone.value
     if (!phone) return
 
-    const numberChangedButInvalid =
-      !sheetForm.isValid && sheetForm.phoneNumber !== phone.phoneNumber
+    // A saved number that was not touched is not checked again: the rest of the sheet can still
+    // be saved. A changed one that is not valid stops the send, with the reason under it.
+    if (!sheetForm.isValid && sheetForm.phoneNumber !== phone.phoneNumber) {
+      numberError.value = INVALID_NUMBER
+      return
+    }
     const payload = buildUpdatePhonePayload(sheetForm, phone)
     const hasFieldChanges = Object.keys(payload).length > 0
     const shouldSetPrimary = sheetForm.makePrimary && !phone.isPrimary
@@ -118,14 +136,13 @@ export function usePhoneSheet() {
       message.success('Teléfono actualizado')
     }
 
-    if (numberChangedButInvalid) {
-      message.warning('El número de teléfono no es válido, no se actualizó')
-    }
-
     closeSheet()
   }
 
-  function submitSheet() {
+  // The sheet says whether the number is valid as it is sent, asked to the input itself: the
+  // input only announces validity when it changes, and an edit opens as valid.
+  function submitSheet(isNumberValid?: boolean) {
+    if (typeof isNumberValid === 'boolean') sheetForm.isValid = isNumberValid
     return isAddMode.value ? submitAdd() : submitEdit()
   }
 
@@ -147,6 +164,7 @@ export function usePhoneSheet() {
     isSheetOpen,
     isAddMode,
     sheetForm,
+    numberError,
     sheetTitle,
     showMakePrimary,
     canSubmitSheet,

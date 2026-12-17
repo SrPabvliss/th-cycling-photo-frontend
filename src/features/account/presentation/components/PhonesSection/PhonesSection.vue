@@ -13,17 +13,17 @@ import ConfirmDialog from '@/shared/components/confirm-dialog/ConfirmDialog.vue'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import FormField from '@/shared/components/form/FormField/FormField.vue'
 import { ErrorState, TtSkeleton, useLoadPhase } from '@/shared/components/loading'
-import { PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
+import { DEFAULT_COUNTRY_ISO, MOBILE_PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
 import { generalProblem, type IFormProblem } from '@/shared/utils/form-problem'
 import { useAddPhone } from '../../../composables/mutations/use-add-phone'
 import { useDeletePhone } from '../../../composables/mutations/use-delete-phone'
 import { useSetPrimaryPhone } from '../../../composables/mutations/use-set-primary-phone'
 import { useUpdatePhone } from '../../../composables/mutations/use-update-phone'
 import { useMyPhonesQuery } from '../../../composables/queries/use-my-phones'
+import { useProfileCountryIso } from '../../../composables/use-profile-country-iso'
 import type { IUserPhone } from '../../../types/responses/user-phone.response'
 import { buildUpdatePhonePayload } from '../../../utils/phone-payload.utils'
 
-const DEFAULT_PREFIX = '+593'
 const SKELETON_ROWS = 2
 
 const message = useMessage()
@@ -36,6 +36,11 @@ const deletePhone = useDeletePhone({ silent: true })
 const setPrimary = useSetPrimaryPhone({ silent: true })
 
 const list = computed(() => phones.value ?? [])
+
+// --- A new number starts on the code of the country the buyer lives in; Ecuador when not known ---
+const profileCountryIso = useProfileCountryIso()
+const homeIso = computed(() => profileCountryIso.value ?? DEFAULT_COUNTRY_ISO)
+const DEFAULT_PREFIX = dialCodeOf(DEFAULT_COUNTRY_ISO) ?? ''
 const details = (phone: IUserPhone) =>
   [phone.label, phone.isWhatsapp ? 'Recibe WhatsApp' : 'Sin WhatsApp'].filter(Boolean).join(' · ')
 
@@ -45,6 +50,13 @@ const editing = ref<IUserPhone | null>(null)
 const number = ref('')
 const isValid = ref(false)
 const prefix = ref(DEFAULT_PREFIX)
+// Fixed while the sheet is open: the buyer may pick another code, and that choice stays.
+const startIso = ref(DEFAULT_COUNTRY_ISO.toLowerCase())
+interface IPhoneInstance {
+  getSelectedCountryData(): { dialCode?: string }
+  isValidNumberPrecise(): boolean | null
+}
+const phoneInput = ref<{ instance?: IPhoneInstance | null } | null>(null)
 const label = ref('')
 const isWhatsapp = ref(true)
 const makePrimary = ref(false)
@@ -68,7 +80,8 @@ function open(phone: IUserPhone | null) {
   editing.value = phone
   number.value = phone?.phoneNumber ?? ''
   isValid.value = !!phone
-  prefix.value = DEFAULT_PREFIX
+  startIso.value = homeIso.value.toLowerCase()
+  prefix.value = dialCodeOf(startIso.value) ?? DEFAULT_PREFIX
   label.value = phone?.label ?? ''
   isWhatsapp.value = phone?.isWhatsapp ?? true
   makePrimary.value = false
@@ -81,6 +94,12 @@ function close() {
   sheet.value = 'closed'
 }
 
+// A saved number opens on its own code, whatever the country of residence is.
+watch(phoneInput, (input) => {
+  const dialCode = input?.instance?.getSelectedCountryData().dialCode
+  if (dialCode) prefix.value = `+${dialCode}`
+})
+
 function onCountry(country: { iso2?: string } | string | undefined) {
   const iso2 = typeof country === 'string' ? country : country?.iso2
   prefix.value = dialCodeOf(iso2) ?? prefix.value
@@ -88,9 +107,12 @@ function onCountry(country: { iso2?: string } | string | undefined) {
 
 function checkNumber(): boolean {
   const unchanged = editing.value && number.value === editing.value.phoneNumber
+  // Asked to the input itself: it only announces validity when it changes, so a saved number
+  // that was never valid would stay "valid" here while it is rewritten.
+  const valid = phoneInput.value?.instance?.isValidNumberPrecise() ?? isValid.value
   if (!number.value.replace(/\D/g, '')) numberError.value = 'Escribe tu número.'
-  else if (!unchanged && !isValid.value)
-    numberError.value = `Ese número no es válido para el código ${prefix.value}.`
+  else if (!unchanged && !valid)
+    numberError.value = `Ese número no es un celular válido para el código ${prefix.value}.`
   else numberError.value = null
   return numberError.value === null
 }
@@ -238,12 +260,17 @@ async function remove() {
           <template #default="{ id, describedby, invalid }">
             <div class="phones-section__phone tt-phone-input">
               <IntlTelInput
+                ref="phoneInput"
                 :value="editing?.phoneNumber ?? ''"
-                :options="{ ...PHONE_INPUT_OPTIONS, allowDropdown: true }"
+                :options="{
+                  ...MOBILE_PHONE_INPUT_OPTIONS,
+                  initialCountry: startIso,
+                  allowDropdown: true,
+                }"
+                use-precise-validation
                 :input-props="{
                   id,
                   autocomplete: 'tel-national',
-                  placeholder: '99 123 4567',
                   'aria-describedby': describedby,
                   'aria-invalid': invalid,
                 }"
