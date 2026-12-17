@@ -5,7 +5,7 @@ import { LEGAL_PATHS } from '../../routes'
 <template>
   <article class="legal-page">
     <h1 class="legal-title">Política de Privacidad</h1>
-    <p class="legal-updated">Última actualización: 16 de agosto de 2026</p>
+    <p class="legal-updated">Última actualización: 17 de diciembre de 2026</p>
 
     <p>
       Esta política explica qué datos personales tratamos en Titan TV, con qué finalidad, con quién
@@ -67,6 +67,10 @@ import { LEGAL_PATHS } from '../../routes'
         Una copia de tu nombre, correo y teléfono tal como estaban al momento de la compra, que se
         conserva junto al pedido para efectos contables y de trazabilidad
       </li>
+      <li>
+        Datos para emitir tu factura: nombre o razón social, tipo y número de documento de identidad
+        (cédula, RUC, pasaporte o documento de tu país), correo y, si la indicas, dirección
+      </li>
     </ul>
 
     <h3>Datos técnicos</h3>
@@ -80,8 +84,8 @@ import { LEGAL_PATHS } from '../../routes'
     </ul>
 
     <p>
-      No solicitamos ni almacenamos números de cédula, direcciones domiciliarias, datos de tarjetas
-      de crédito ni información bancaria de nuestros clientes.
+      No solicitamos ni almacenamos datos de tarjetas de crédito ni información bancaria de nuestros
+      clientes. Tu documento de identidad solo lo pedimos para emitir la factura de tu compra.
     </p>
 
     <h2>3. Las fotografías y su procesamiento automático</h2>

@@ -13,6 +13,7 @@ const {
   isSheetOpen,
   isAddMode,
   sheetForm,
+  numberError,
   sheetTitle,
   showMakePrimary,
   canSubmitSheet,
@@ -62,6 +63,7 @@ const {
       :show-make-primary="showMakePrimary"
       :can-submit="canSubmitSheet"
       :is-saving="isSaving"
+      :number-error="numberError"
       @save="submitSheet"
       @delete="confirmDelete"
     />

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { NButton, NCheckbox, NInput, NModal, NPopconfirm, NSwitch } from 'naive-ui'
 import IntlTelInput from 'intl-tel-input/vueWithUtils'
 import 'intl-tel-input/styles'
 
-import { PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
+import { MOBILE_PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
 
 defineProps<{
   title: string
@@ -11,10 +12,11 @@ defineProps<{
   showMakePrimary: boolean
   canSubmit: boolean
   isSaving: boolean
+  numberError?: string | null
 }>()
 
 const emit = defineEmits<{
-  save: []
+  save: [isNumberValid: boolean]
   delete: []
 }>()
 
@@ -24,6 +26,17 @@ const label = defineModel<string>('label', { required: true })
 const isValid = defineModel<boolean>('isValid', { required: true })
 const isWhatsapp = defineModel<boolean>('isWhatsapp', { required: true })
 const makePrimary = defineModel<boolean>('makePrimary', { required: true })
+
+interface IPhoneInstance {
+  isValidNumberPrecise(): boolean | null
+}
+const phoneInput = ref<{ instance?: IPhoneInstance | null } | null>(null)
+
+// Asked to the input itself as the sheet is sent: it only announces validity when it changes, so
+// what was heard last is not proof of the number that goes out.
+function save() {
+  emit('save', phoneInput.value?.instance?.isValidNumberPrecise() ?? isValid.value)
+}
 </script>
 
 <template>
@@ -37,12 +50,14 @@ const makePrimary = defineModel<boolean>('makePrimary', { required: true })
     <div class="phone-sheet__fields">
       <div class="tt-phone-input phone-sheet__phone-input">
         <IntlTelInput
-          :options="PHONE_INPUT_OPTIONS"
+          ref="phoneInput"
+          :options="MOBILE_PHONE_INPUT_OPTIONS"
           :value="phoneNumber"
-          :input-props="{ placeholder: 'Ej. 99 123 4567' }"
+          use-precise-validation
           @change-number="(num: string) => (phoneNumber = num)"
           @change-validity="(valid: boolean) => (isValid = valid)"
         />
+        <p v-if="numberError" class="phone-sheet__phone-error" role="alert">{{ numberError }}</p>
       </div>
 
       <NInput v-model:value="label" placeholder="Etiqueta (ej. Personal)" />
@@ -69,7 +84,7 @@ const makePrimary = defineModel<boolean>('makePrimary', { required: true })
           class="phone-sheet__save-btn"
           :loading="isSaving"
           :disabled="!canSubmit"
-          @click="emit('save')"
+          @click="save"
         >
           Guardar
         </NButton>

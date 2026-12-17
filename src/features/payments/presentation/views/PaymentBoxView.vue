@@ -14,7 +14,7 @@ import { rememberCardPaymentEvent } from '@/features/payments/utils/card-payment
 import CheckoutProblemAlert from '@/shared/components/CheckoutProblemAlert/CheckoutProblemAlert.vue'
 import { EmptyState } from '@/shared/components/empty-state'
 import { BusyNote, ErrorState } from '@/shared/components/loading'
-import { formatMoney } from '@/shared/pricing/tier-cards'
+import { formatTotal } from '@/shared/pricing/tier-cards'
 
 const CENTS_PER_UNIT = 100
 
@@ -44,7 +44,7 @@ const gateway = computed(() => (intent.value ? findPaymentGateway(intent.value.p
 
 const total = computed(() => {
   const amount = gateway.value && intent.value ? gateway.value.describeIntent(intent.value) : null
-  return amount ? formatMoney(amount.amountCents / CENTS_PER_UNIT, amount.currency) : null
+  return amount ? formatTotal(amount.amountCents / CENTS_PER_UNIT, amount.currency) : null
 })
 
 // What went wrong, if anything. 'missing': no orders, or not the buyer's. 'not-payable': the

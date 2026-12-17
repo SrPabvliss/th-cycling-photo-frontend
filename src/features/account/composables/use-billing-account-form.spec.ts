@@ -144,12 +144,189 @@ describe('useBillingAccountForm', () => {
     const { api } = setup()
 
     expect(api.idNumberPlaceholder.value).toBe('10 dígitos')
-    expect(api.idNumberValidator({ value: '171003406' })).toContain('Revisa el número')
+    expect(api.idNumberInputMode.value).toBe('numeric')
+    expect(api.idNumberHint.value).toBeUndefined()
+    expect(api.idNumberValidator({ value: '171003406' })).toBe('La cédula tiene 10 dígitos.')
     expect(api.idNumberValidator({ value: '1710034065' })).toBeUndefined()
 
-    api.form.setFieldValue('idType', 'ruc')
+    api.selectIdType('ruc')
     expect(api.idNumberPlaceholder.value).toBe('13 dígitos')
-    api.form.setFieldValue('idType', 'passport')
+    expect(api.idNumberInputMode.value).toBe('numeric')
+    expect(api.idNumberValidator({ value: '1710034065' })).toBe('El RUC tiene 13 dígitos.')
+    expect(api.idNumberValidator({ value: '1790012345001' })).toBeUndefined()
+
+    api.selectIdType('passport')
     expect(api.idNumberPlaceholder.value).toBe('Letras y números')
+    expect(api.idNumberInputMode.value).toBe('text')
+    expect(api.idNumberHint.value).toBeUndefined()
+    expect(api.idNumberValidator({ value: 'A'.repeat(21) })).toBe(
+      'El pasaporte lleva hasta 20 letras o números.',
+    )
+    expect(api.idNumberValidator({ value: 'a'.repeat(20) })).toBeUndefined()
+
+    api.selectIdType('foreign_id')
+    expect(api.idNumberPlaceholder.value).toBe('Como aparece en tu documento')
+    expect(api.idNumberInputMode.value).toBe('text')
+    expect(api.idNumberHint.value).toBe(
+      'Cédula, DNI, RUT u otro documento de identidad de tu país.',
+    )
+    expect(api.idNumberValidator({ value: '1'.repeat(21) })).toBe(
+      'Escribe hasta 20 letras o números; puede llevar puntos y guiones.',
+    )
+    expect(api.idNumberValidator({ value: '12/345' })).toContain('Escribe hasta 20')
+    expect(api.idNumberValidator({ value: 'muñoz' })).toContain('Escribe hasta 20')
+    expect(api.idNumberValidator({ value: ' 12.345.678-k ' })).toBeUndefined()
+    expect(api.idNumberValidator({ value: '1 '.repeat(20) })).toBeUndefined()
+  })
+
+  describe('where the document is from', () => {
+    it('offers the kinds of the origin, and each origin starts on its own kind', () => {
+      const { api } = setup()
+      expect(api.origin.value).toBe('ecuador')
+      expect(api.idTypes.value).toEqual(['national_id', 'ruc'])
+
+      api.selectOrigin('foreign')
+      expect(api.idType.value).toBe('foreign_id')
+      expect(api.idTypes.value).toEqual(['passport', 'foreign_id'])
+
+      api.selectOrigin('ecuador')
+      expect(api.idType.value).toBe('national_id')
+    })
+
+    it('keeps the kind when the origin chosen is the one it already has', () => {
+      const { api } = setup()
+      api.selectIdType('ruc')
+
+      api.selectOrigin('ecuador')
+
+      expect(api.idType.value).toBe('ruc')
+    })
+
+    it('keeps the number when the origin changes', () => {
+      const { api } = setup()
+      api.form.setFieldValue('idNumber', '12345678')
+
+      api.selectOrigin('foreign')
+
+      expect(api.form.state.values.idNumber).toBe('12345678')
+    })
+
+    it('opens on the origin of the saved identification', () => {
+      const saved = { idNumber: 'X1', legalName: 'Ana', email: 'ana@correo.com' }
+      const open = (idType: 'national_id' | 'ruc' | 'passport' | 'foreign_id') =>
+        setup({
+          mode: 'edit',
+          initial: { ...saved, idType },
+          defaultCountryIso: () => 'EC',
+        }).api
+
+      expect(open('national_id').origin.value).toBe('ecuador')
+      expect(open('ruc').origin.value).toBe('ecuador')
+      expect(open('passport').origin.value).toBe('foreign')
+      expect(open('foreign_id').origin.value).toBe('foreign')
+      expect(open('foreign_id').idType.value).toBe('foreign_id')
+    })
+
+    it('starts a buyer of another country on the document of their country', () => {
+      expect(setup({ defaultCountryIso: () => 'CO' }).api.idType.value).toBe('foreign_id')
+      expect(setup({ defaultCountryIso: () => 'EC' }).api.idType.value).toBe('national_id')
+      expect(setup({ defaultCountryIso: () => null }).api.idType.value).toBe('national_id')
+    })
+
+    it('takes the country of a profile that arrives late, while nothing was touched', async () => {
+      const iso = ref<string | null>(null)
+      const { api } = setup({ defaultCountryIso: () => iso.value })
+      expect(api.idType.value).toBe('national_id')
+
+      iso.value = 'CL'
+      await flushPromises()
+
+      expect(api.idType.value).toBe('foreign_id')
+      expect(api.form.state.isDirty).toBe(false)
+    })
+
+    it('never changes what the person chose or typed when the profile arrives late', async () => {
+      const iso = ref<string | null>(null)
+      const chose = setup({ defaultCountryIso: () => iso.value }).api
+      chose.selectIdType('ruc')
+      const typed = setup({ defaultCountryIso: () => iso.value }).api
+      typed.form.setFieldValue('idNumber', '17')
+      const wentBack = setup({ defaultCountryIso: () => iso.value }).api
+      wentBack.selectOrigin('ecuador')
+
+      iso.value = 'CL'
+      await flushPromises()
+
+      expect(chose.idType.value).toBe('ruc')
+      expect(typed.idType.value).toBe('national_id')
+      expect(wentBack.idType.value).toBe('national_id')
+    })
+
+    it('leaves a saved identification alone when the profile arrives late', async () => {
+      const iso = ref<string | null>(null)
+      const { api } = setup({
+        mode: 'edit',
+        initial: { idType: 'ruc', idNumber: '1790012345001', legalName: 'A', email: 'a@b.co' },
+        defaultCountryIso: () => iso.value,
+      })
+
+      iso.value = 'CL'
+      await flushPromises()
+
+      expect(api.idType.value).toBe('ruc')
+    })
+  })
+
+  it('sends a document of another country in capitals, with its dots and hyphens', async () => {
+    const { api } = setup({ defaultCountryIso: () => 'CL' })
+    api.form.setFieldValue('idNumber', ' 12.345.678-k ')
+
+    await api.form.handleSubmit()
+    await flushPromises()
+
+    expect(createAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ idType: 'foreign_id', idNumber: '12.345.678-K' }),
+    )
+  })
+
+  it('stops showing a rejected identification once the kind changes, until another answer', async () => {
+    const { api, serverError } = setup({ mode: 'correct' })
+    serverError.value = {
+      message: 'La cédula no es válida',
+      messageKey: 'billing.identification_invalid',
+      fields: null,
+    }
+    expect(api.idNumberError.value).toBe('La cédula no es válida')
+
+    api.selectOrigin('foreign')
+    expect(api.idNumberError.value).toBeNull()
+    expect(api.alertError.value).toBeNull()
+
+    serverError.value = { ...serverError.value }
+    expect(api.idNumberError.value).toBe('La cédula no es válida')
+  })
+
+  it('stops showing the identification its own save was refused for once the kind changes', async () => {
+    createAccount.mockRejectedValueOnce({
+      isAxiosError: true,
+      response: {
+        data: {
+          error: {
+            message: 'La cédula no es válida',
+            messageKey: 'billing.identification_invalid',
+          },
+        },
+      },
+    })
+    const { api } = setup()
+    api.form.setFieldValue('idNumber', '1710034060')
+    await api.form.handleSubmit()
+    await flushPromises()
+    expect(api.idNumberError.value).toBe('La cédula no es válida')
+
+    api.selectOrigin('foreign')
+
+    expect(api.idNumberError.value).toBeNull()
+    expect(api.form.state.values.idNumber).toBe('1710034060')
   })
 })

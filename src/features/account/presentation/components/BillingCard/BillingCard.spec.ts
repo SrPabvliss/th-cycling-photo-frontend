@@ -39,6 +39,23 @@ describe('BillingCard', () => {
     expect(wrapper.emitted('change')).toHaveLength(1)
   })
 
+  it.each([
+    ['ruc', '1790012345001', 'RUC 1790012345001'],
+    ['passport', 'AB12345', 'Pasaporte AB12345'],
+    ['foreign_id', '12.345.678-K', 'Documento de otro país 12.345.678-K'],
+  ] as const)('names a %s by its kind', (idType, idNumber, line) => {
+    const wrapper = mount(BillingCard, {
+      props: {
+        accounts: [{ ...account, idType, idNumber }],
+        selectedId: 'ba-1',
+        needsConsent: false,
+        consented: false,
+      },
+    })
+
+    expect(wrapper.text()).toContain(line)
+  })
+
   it('breaks a long email at the @ rather than leaving a letter alone on a line', () => {
     const long = { ...account, email: 'comprador.prueba.9e7449@example.test' }
     const wrapper = mount(BillingCard, {

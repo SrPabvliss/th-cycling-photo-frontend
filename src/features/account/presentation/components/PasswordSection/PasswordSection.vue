@@ -10,6 +10,7 @@ import PasswordRules from '@/shared/auth/PasswordRules.vue'
 import { isAccountPassword, PASSWORD_RULE_MESSAGE } from '@/shared/auth/password-rule'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import FormField from '@/shared/components/form/FormField/FormField.vue'
+import PasswordInput from '@/shared/components/form/PasswordInput/PasswordInput.vue'
 import { fieldErrorText, focusFirstInvalid, sendClientForm } from '@/shared/utils/form.utils'
 import { generalProblem } from '@/shared/utils/form-problem'
 import { useChangePassword } from '../../../composables/mutations/use-change-password'
@@ -108,9 +109,8 @@ async function save() {
           :error="errorFor('currentPassword', field)"
         >
           <template #default="{ id, describedby, invalid }">
-            <input
+            <PasswordInput
               :id="id"
-              type="password"
               autocomplete="current-password"
               :aria-describedby="describedby"
               :aria-invalid="invalid"
@@ -131,9 +131,8 @@ async function save() {
             :error="errorFor('newPassword', field)"
           >
             <template #default="{ id, describedby, invalid }">
-              <input
+              <PasswordInput
                 :id="id"
-                type="password"
                 autocomplete="new-password"
                 :aria-describedby="describedby"
                 :aria-invalid="invalid"
@@ -155,9 +154,8 @@ async function save() {
           :error="errorFor('confirmNewPassword', field)"
         >
           <template #default="{ id, describedby, invalid }">
-            <input
+            <PasswordInput
               :id="id"
-              type="password"
               autocomplete="new-password"
               :aria-describedby="describedby"
               :aria-invalid="invalid"

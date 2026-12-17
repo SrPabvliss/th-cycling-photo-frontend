@@ -31,10 +31,10 @@
   font-weight: var(--tt-type-title-weight);
 }
 
-/* One choice among three, as a segmented control: the radios keep the arrow keys. */
+/* One choice between two, as a segmented control: the radios keep the arrow keys. */
 .billing-form__segments {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--tt-space-1);
   padding: var(--tt-space-1);
   border: thin solid var(--tt-line);
@@ -48,11 +48,13 @@
   align-items: center;
   justify-content: center;
   min-block-size: calc(var(--tt-control-l) - var(--tt-space-2));
+  padding: var(--tt-space-1) var(--tt-space-2);
   border-radius: calc(var(--tt-radius-m) - var(--tt-space-1));
   color: var(--tt-ink-muted);
   font-size: var(--tt-type-body-s-size);
   line-height: var(--tt-type-body-s-line);
   font-weight: var(--tt-type-title-weight);
+  text-align: center;
   cursor: pointer;
 }
 
@@ -71,6 +73,42 @@
 }
 
 .billing-form__segment:has(input:focus-visible) {
+  outline: medium solid var(--tt-focus-ring, var(--tt-primary));
+  outline-offset: calc(var(--tt-space-1) / 2);
+}
+
+.billing-form__way-out {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tt-space-2);
+  padding: var(--tt-space-3);
+  border: thin solid var(--tt-primary-soft-border);
+  border-radius: var(--tt-radius-m);
+  background: var(--tt-primary-soft);
+  font-size: var(--tt-type-body-s-size);
+  line-height: var(--tt-type-body-s-line);
+}
+
+.billing-form__way-out p {
+  margin: 0;
+}
+
+.billing-form__way-out button {
+  min-block-size: var(--tt-control-m);
+  padding: 0 var(--tt-space-3);
+  border: thin solid var(--tt-primary-soft-border);
+  border-radius: var(--tt-radius-m);
+  background: var(--tt-surface-raised);
+  color: var(--tt-primary-ink);
+  font-family: inherit;
+  font-size: var(--tt-type-body-s-size);
+  line-height: var(--tt-type-body-s-line);
+  font-weight: var(--tt-type-title-weight);
+  cursor: pointer;
+}
+
+.billing-form__way-out button:focus-visible {
   outline: medium solid var(--tt-focus-ring, var(--tt-primary));
   outline-offset: calc(var(--tt-space-1) / 2);
 }

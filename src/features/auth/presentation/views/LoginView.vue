@@ -14,6 +14,7 @@ import AuthPage from '../components/AuthPage/AuthPage.vue'
 import AuthTabs from '../components/AuthTabs/AuthTabs.vue'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import FormField from '@/shared/components/form/FormField/FormField.vue'
+import PasswordInput from '@/shared/components/form/PasswordInput/PasswordInput.vue'
 import { useAuth } from '../../composables/use-auth'
 import { LOGIN_FORM_DEFAULTS, loginFormSchema } from '../../constants/login-form.schema'
 import { AUTH_ROUTE_NAMES } from '../../routes'
@@ -134,9 +135,8 @@ async function send() {
             :error="fieldErrorText(field, submitted)"
           >
             <template #default="{ id, describedby, invalid }">
-              <input
+              <PasswordInput
                 :id="id"
-                type="password"
                 autocomplete="current-password"
                 :aria-describedby="describedby"
                 :aria-invalid="invalid"

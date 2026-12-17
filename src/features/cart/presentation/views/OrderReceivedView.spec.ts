@@ -100,7 +100,7 @@ describe('OrderReceivedView', () => {
     expect(wrapper.get('h1').text()).toBe('Pedido recibido')
     expect(wrapper.text()).toContain('3F2A9C1B')
     expect(wrapper.text()).toContain('3 fotos')
-    expect(wrapper.get('.order-received__amount').text()).toBe('$9,00')
+    expect(wrapper.get('.order-received__amount').text()).toBe('$9,00 USD')
   })
 
   it('names the masked main phone WhatsApp will write to', async () => {
