@@ -21,10 +21,19 @@ vi.mock('@/features/account/composables/mutations/use-create-billing-account', (
   useCreateBillingAccount: () => ({ mutateAsync: createAccount, isPending: ref(false) }),
 }))
 
+const profileCountryIso = ref<string | null>(null)
+const readProfileCountry = vi.fn(() => profileCountryIso)
+
+vi.mock('@/features/account/composables/use-profile-country-iso', () => ({
+  useProfileCountryIso: () => readProfileCountry(),
+}))
+
 const mounted: VueWrapper[] = []
 
 afterEach(() => {
   calls.length = 0
+  profileCountryIso.value = null
+  readProfileCountry.mockClear()
   recordConsents.mockClear()
   createAccount.mockClear()
   while (mounted.length) mounted.pop()!.unmount()
@@ -59,9 +68,32 @@ async function submit(wrapper: Form) {
 
 const errorOf = (wrapper: Form, test: string) => {
   const field = input(wrapper, test)
-  const id = field.getAttribute('aria-describedby')?.split(' ')[0]
+  const id = field
+    .getAttribute('aria-describedby')
+    ?.split(' ')
+    .find((part) => part.endsWith('-error'))
   return id ? (document.getElementById(id)?.textContent?.trim() ?? null) : null
 }
+
+const radiosOf = (wrapper: Form, test: string) =>
+  wrapper.findAll<HTMLInputElement>(`[data-test="${test}"] input[type="radio"]`)
+
+const labelsOf = (wrapper: Form, test: string) =>
+  radiosOf(wrapper, test).map((radio) => radio.element.parentElement?.textContent?.trim())
+
+const checkedOf = (wrapper: Form, test: string) =>
+  radiosOf(wrapper, test).find((radio) => radio.element.checked)?.element.value ?? null
+
+async function choose(wrapper: Form, test: string, value: string) {
+  await wrapper.get(`[data-test="${test}"] input[value="${value}"]`).setValue(true)
+}
+
+const wayOut = (wrapper: Form) => wrapper.find('[data-test="billing-foreign-way-out"]')
+
+const rejectedIdentification = (message: string) => ({
+  isAxiosError: true,
+  response: { data: { error: { message, messageKey: 'billing.identification_invalid' } } },
+})
 
 describe('BillingAccountForm', () => {
   it('prefills the name and the email from the profile', () => {
@@ -92,24 +124,307 @@ describe('BillingAccountForm', () => {
     }
   })
 
-  it('chooses the kind of identification among native radios, and the hint follows it', async () => {
+  it('asks where the document is from, then its kind, among native radios', () => {
     const wrapper = mountForm(false)
-    const group = wrapper.get('[data-test="billing-id-type"]')
+    const origin = wrapper.get('[data-test="billing-id-origin"]')
+    const kind = wrapper.get('[data-test="billing-id-type"]')
 
-    expect(group.element.tagName).toBe('FIELDSET')
-    expect(group.get('legend').text()).toBe('Tipo de identificación')
-    const radios = group.findAll('input[type="radio"]')
-    expect(radios.map((radio) => radio.element.parentElement?.textContent?.trim())).toEqual([
-      'Cédula',
-      'RUC',
-      'Pasaporte',
-    ])
-    expect((radios[0]!.element as HTMLInputElement).checked).toBe(true)
+    expect(origin.element.tagName).toBe('FIELDSET')
+    expect(origin.get('legend').text()).toBe('¿De dónde es tu documento?')
+    expect(labelsOf(wrapper, 'billing-id-origin')).toEqual(['Ecuador', 'Otro país'])
+    expect(kind.element.tagName).toBe('FIELDSET')
+    expect(kind.get('legend').text()).toBe('Tipo de identificación')
+    expect(labelsOf(wrapper, 'billing-id-type')).toEqual(['Cédula', 'RUC'])
+  })
+
+  it('opens on Ecuador with the cédula already chosen for a buyer of Ecuador', () => {
+    profileCountryIso.value = 'EC'
+    const wrapper = mountForm(false)
+
+    expect(checkedOf(wrapper, 'billing-id-origin')).toBe('ecuador')
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('national_id')
     expect(input(wrapper, 'billing-id-number').placeholder).toBe('10 dígitos')
+    expect(input(wrapper, 'billing-id-number').inputMode).toBe('numeric')
+  })
 
-    await radios[1]!.setValue(true)
+  it('opens the same way while the country of the buyer is not known', () => {
+    const wrapper = mountForm(false)
 
-    expect(input(wrapper, 'billing-id-number').placeholder).toBe('13 dígitos')
+    expect(checkedOf(wrapper, 'billing-id-origin')).toBe('ecuador')
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('national_id')
+  })
+
+  it('opens on another country with the document of their country for a foreign buyer', () => {
+    profileCountryIso.value = 'CO'
+    const wrapper = mountForm(false)
+    const number = input(wrapper, 'billing-id-number')
+
+    expect(checkedOf(wrapper, 'billing-id-origin')).toBe('foreign')
+    expect(labelsOf(wrapper, 'billing-id-type')).toEqual(['Pasaporte', 'Documento de mi país'])
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('foreign_id')
+    expect(number.placeholder).toBe('Como aparece en tu documento')
+    expect(number.inputMode).toBe('text')
+    expect(document.getElementById(number.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Cédula, DNI, RUT u otro documento de identidad de tu país.',
+    )
+  })
+
+  it('takes the country of a profile that arrives after the form, while nothing was touched', async () => {
+    const wrapper = mountForm(false)
+
+    profileCountryIso.value = 'ES'
+    await flushPromises()
+
+    expect(checkedOf(wrapper, 'billing-id-origin')).toBe('foreign')
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('foreign_id')
+  })
+
+  it('drops the cédula message when a profile that arrives after changes the kind', async () => {
+    const wrapper = mountForm(false)
+    await submit(wrapper)
+    expect(errorOf(wrapper, 'billing-id-number')).toBe('La cédula tiene 10 dígitos.')
+    expect(wayOut(wrapper).exists()).toBe(true)
+
+    profileCountryIso.value = 'CO'
+    await flushPromises()
+
+    expect(checkedOf(wrapper, 'billing-id-origin')).toBe('foreign')
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('foreign_id')
+    expect(errorOf(wrapper, 'billing-id-number')).toBeNull()
+    expect(input(wrapper, 'billing-id-number').getAttribute('aria-invalid')).not.toBe('true')
+    expect(wayOut(wrapper).exists()).toBe(false)
+  })
+
+  it('keeps the cédula message when the profile that arrives after is of Ecuador', async () => {
+    const wrapper = mountForm(false)
+    await submit(wrapper)
+
+    profileCountryIso.value = 'EC'
+    await flushPromises()
+
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('national_id')
+    expect(errorOf(wrapper, 'billing-id-number')).toBe('La cédula tiene 10 dígitos.')
+  })
+
+  it('keeps what the person chose or typed when the profile arrives after', async () => {
+    const chose = mountForm(false)
+    await choose(chose, 'billing-id-type', 'ruc')
+    const typed = mountForm(false)
+    await fillIdNumber(typed, '17')
+
+    profileCountryIso.value = 'ES'
+    await flushPromises()
+
+    expect(checkedOf(chose, 'billing-id-type')).toBe('ruc')
+    expect(checkedOf(typed, 'billing-id-type')).toBe('national_id')
+    expect(input(typed, 'billing-id-number').value).toBe('17')
+  })
+
+  it('follows the kind with the placeholder, the keyboard and the hint', async () => {
+    const wrapper = mountForm(false)
+    const number = () => input(wrapper, 'billing-id-number')
+
+    await choose(wrapper, 'billing-id-type', 'ruc')
+    expect(number().placeholder).toBe('13 dígitos')
+    expect(number().inputMode).toBe('numeric')
+
+    await choose(wrapper, 'billing-id-origin', 'foreign')
+    await choose(wrapper, 'billing-id-type', 'passport')
+    expect(number().placeholder).toBe('Letras y números')
+    expect(number().inputMode).toBe('text')
+    expect(wrapper.find('.form-field__hint').exists()).toBe(false)
+
+    await choose(wrapper, 'billing-id-type', 'foreign_id')
+    expect(wrapper.get('.form-field__hint').text()).toBe(
+      'Cédula, DNI, RUT u otro documento de identidad de tu país.',
+    )
+  })
+
+  it('starts each origin on its own kind and keeps the number written', async () => {
+    const wrapper = mountForm(false)
+    await fillIdNumber(wrapper, '12345678')
+
+    await choose(wrapper, 'billing-id-origin', 'foreign')
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('foreign_id')
+    expect(input(wrapper, 'billing-id-number').value).toBe('12345678')
+
+    await choose(wrapper, 'billing-id-origin', 'ecuador')
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('national_id')
+    expect(input(wrapper, 'billing-id-number').value).toBe('12345678')
+  })
+
+  it('drops the error of the number when the origin changes', async () => {
+    const wrapper = mountForm(false)
+    await fillIdNumber(wrapper, '12345')
+    await submit(wrapper)
+    expect(errorOf(wrapper, 'billing-id-number')).toBe('La cédula tiene 10 dígitos.')
+
+    await choose(wrapper, 'billing-id-origin', 'foreign')
+
+    expect(errorOf(wrapper, 'billing-id-number')).toBeNull()
+    expect(input(wrapper, 'billing-id-number').getAttribute('aria-invalid')).toBeNull()
+  })
+
+  it.each([
+    ['national_id', '171003406', 'La cédula tiene 10 dígitos.'],
+    ['national_id', '17100340651', 'La cédula tiene 10 dígitos.'],
+    ['ruc', '179001234500', 'El RUC tiene 13 dígitos.'],
+    ['ruc', '17900123450011', 'El RUC tiene 13 dígitos.'],
+    ['passport', 'A'.repeat(21), 'El pasaporte lleva hasta 20 letras o números.'],
+    ['passport', 'AB.123', 'El pasaporte lleva hasta 20 letras o números.'],
+    [
+      'foreign_id',
+      '1'.repeat(21),
+      'Escribe hasta 20 letras o números; puede llevar puntos y guiones.',
+    ],
+    ['foreign_id', 'MUÑOZ123', 'Escribe hasta 20 letras o números; puede llevar puntos y guiones.'],
+    ['foreign_id', '12/345', 'Escribe hasta 20 letras o números; puede llevar puntos y guiones.'],
+    ['foreign_id', '', 'Escribe hasta 20 letras o números; puede llevar puntos y guiones.'],
+    ['foreign_id', '-', 'Escribe hasta 20 letras o números; puede llevar puntos y guiones.'],
+    ['foreign_id', '...', 'Escribe hasta 20 letras o números; puede llevar puntos y guiones.'],
+    ['foreign_id', '.-.', 'Escribe hasta 20 letras o números; puede llevar puntos y guiones.'],
+  ])('refuses the %s "%s" in the words of its kind', async (kind, number, message) => {
+    const wrapper = mountForm(false)
+    if (kind === 'passport' || kind === 'foreign_id') {
+      await choose(wrapper, 'billing-id-origin', 'foreign')
+    }
+    await choose(wrapper, 'billing-id-type', kind)
+    await fillIdNumber(wrapper, number)
+
+    await submit(wrapper)
+
+    expect(createAccount).not.toHaveBeenCalled()
+    expect(errorOf(wrapper, 'billing-id-number')).toBe(message)
+  })
+
+  it.each([
+    ['national_id', ' 1710034065 ', '1710034065'],
+    ['ruc', '1790012345001', '1790012345001'],
+    ['passport', 'ab-123 45', 'AB12345'],
+    ['passport', 'a'.repeat(20), 'A'.repeat(20)],
+    ['foreign_id', '12.345.678-k', '12.345.678-K'],
+    ['foreign_id', ' 12 345 678 z ', '12345678Z'],
+    ['foreign_id', '1'.repeat(20), '1'.repeat(20)],
+    ['foreign_id', 'a-1', 'A-1'],
+  ])('saves the %s "%s" as %s', async (kind, number, sent) => {
+    const wrapper = mountForm(false)
+    if (kind === 'passport' || kind === 'foreign_id') {
+      await choose(wrapper, 'billing-id-origin', 'foreign')
+    }
+    await choose(wrapper, 'billing-id-type', kind)
+    await fillIdNumber(wrapper, number)
+
+    await submit(wrapper)
+
+    expect(createAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ idType: kind, idNumber: sent }),
+    )
+  })
+
+  describe('a cédula that fails', () => {
+    it('offers the document of another country when its format is wrong', async () => {
+      const wrapper = mountForm(false)
+      expect(wayOut(wrapper).exists()).toBe(false)
+      await fillIdNumber(wrapper, 'AB123456')
+
+      await submit(wrapper)
+
+      expect(wayOut(wrapper).get('p').text()).toBe(
+        '¿Tu documento es de otro país? Úsalo tal como aparece, sin cambiarlo.',
+      )
+      expect(wayOut(wrapper).get('button').text()).toBe('Usar documento de otro país')
+      expect(wayOut(wrapper).get('button').attributes('type')).toBe('button')
+      // Read aloud when it comes in, without cutting the error of the number short.
+      expect(wayOut(wrapper).attributes('role')).toBe('status')
+    })
+
+    it('offers it when the server refuses the cédula', async () => {
+      createAccount.mockRejectedValueOnce(rejectedIdentification('La cédula no es válida'))
+      const wrapper = mountForm(false)
+      await fillIdNumber(wrapper, '1710034060')
+
+      await submit(wrapper)
+
+      expect(errorOf(wrapper, 'billing-id-number')).toBe('La cédula no es válida')
+      expect(wayOut(wrapper).exists()).toBe(true)
+    })
+
+    it('offers it when whoever sent the correction says the server refused the cédula', async () => {
+      const wrapper = mountForm(false, {
+        mode: 'correct',
+        initial: {
+          idType: 'national_id',
+          idNumber: '1710034060',
+          legalName: 'Juan Pérez',
+          email: 'juan@correo.com',
+        },
+      })
+      expect(wayOut(wrapper).exists()).toBe(false)
+
+      await wrapper.setProps({
+        serverError: {
+          message: 'La cédula no es válida',
+          messageKey: 'billing.identification_invalid',
+          fields: null,
+        },
+      })
+
+      expect(wayOut(wrapper).exists()).toBe(true)
+      await wayOut(wrapper).get('button').trigger('click')
+      expect(errorOf(wrapper, 'billing-id-number')).toBeNull()
+      expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+      expect(wrapper.emitted('submit')).toBeUndefined()
+    })
+
+    it('moves to the document of another country with the same number, without sending', async () => {
+      const wrapper = mountForm(false)
+      await fillIdNumber(wrapper, '12.345.678-k')
+      await submit(wrapper)
+
+      await wayOut(wrapper).get('button').trigger('click')
+      await flushPromises()
+
+      expect(checkedOf(wrapper, 'billing-id-origin')).toBe('foreign')
+      expect(checkedOf(wrapper, 'billing-id-type')).toBe('foreign_id')
+      expect(input(wrapper, 'billing-id-number').value).toBe('12.345.678-k')
+      expect(errorOf(wrapper, 'billing-id-number')).toBeNull()
+      expect(wayOut(wrapper).exists()).toBe(false)
+      expect(document.activeElement).toBe(input(wrapper, 'billing-id-number'))
+      expect(createAccount).not.toHaveBeenCalled()
+
+      await submit(wrapper)
+
+      expect(createAccount).toHaveBeenCalledWith(
+        expect.objectContaining({ idType: 'foreign_id', idNumber: '12.345.678-K' }),
+      )
+    })
+
+    it('offers nothing for a RUC nor for a document of another country', async () => {
+      createAccount.mockRejectedValueOnce(rejectedIdentification('RUC no registrado'))
+      const wrapper = mountForm(false)
+      await choose(wrapper, 'billing-id-type', 'ruc')
+      await fillIdNumber(wrapper, '123')
+      await submit(wrapper)
+      expect(errorOf(wrapper, 'billing-id-number')).toBe('El RUC tiene 13 dígitos.')
+      expect(wayOut(wrapper).exists()).toBe(false)
+
+      await fillIdNumber(wrapper, '1790012345001')
+      await submit(wrapper)
+      expect(errorOf(wrapper, 'billing-id-number')).toBe('RUC no registrado')
+      expect(wayOut(wrapper).exists()).toBe(false)
+
+      await choose(wrapper, 'billing-id-origin', 'foreign')
+      await fillIdNumber(wrapper, '12/3')
+      await submit(wrapper)
+      expect(errorOf(wrapper, 'billing-id-number')).toContain('Escribe hasta 20')
+      expect(wayOut(wrapper).exists()).toBe(false)
+
+      await choose(wrapper, 'billing-id-type', 'passport')
+      await fillIdNumber(wrapper, 'AB/3')
+      await submit(wrapper)
+      expect(errorOf(wrapper, 'billing-id-number')).toContain('El pasaporte')
+      expect(wayOut(wrapper).exists()).toBe(false)
+    })
   })
 
   it('says nothing before the person leaves a field or sends', () => {
@@ -155,10 +470,18 @@ describe('BillingAccountForm', () => {
     await wrapper.get('[data-test="billing-id-number"]').trigger('blur')
     await flushPromises()
     expect(errorOf(wrapper, 'billing-id-number')).not.toBeNull()
+  })
 
-    const radios = wrapper.findAll('[data-test="billing-id-type"] input')
-    await radios[1]!.setValue(true)
+  // The message names the kind the number was checked as: it leaves when the kind changes.
+  it('drops the error of the number when its kind changes', async () => {
+    const wrapper = mountForm(false)
+    await fillIdNumber(wrapper, '12345')
+    await submit(wrapper)
+
+    await choose(wrapper, 'billing-id-type', 'ruc')
+
     expect(input(wrapper, 'billing-id-number').placeholder).toBe('13 dígitos')
+    expect(errorOf(wrapper, 'billing-id-number')).toBeNull()
   })
 
   it('keeps a malformed number from the server and takes the focus to it', async () => {
@@ -168,7 +491,7 @@ describe('BillingAccountForm', () => {
     await submit(wrapper)
 
     expect(createAccount).not.toHaveBeenCalled()
-    expect(errorOf(wrapper, 'billing-id-number')).toContain('Revisa el número')
+    expect(errorOf(wrapper, 'billing-id-number')).toBe('La cédula tiene 10 dígitos.')
     expect(document.activeElement).toBe(input(wrapper, 'billing-id-number'))
   })
 
@@ -281,9 +604,8 @@ describe('BillingAccountForm', () => {
       expect(input(wrapper, 'billing-legal-name').value).toBe('Bicicletas SA')
       expect(input(wrapper, 'billing-email').value).toBe('facturas@bicis.com')
       expect(input(wrapper, 'billing-address').value).toBe('Av. Amazonas')
-      expect(
-        (wrapper.get('input[type="radio"][value="ruc"]').element as HTMLInputElement).checked,
-      ).toBe(true)
+      expect(checkedOf(wrapper, 'billing-id-origin')).toBe('ecuador')
+      expect(checkedOf(wrapper, 'billing-id-type')).toBe('ruc')
       expect(wrapper.find('[data-test="billing-consent"]').exists()).toBe(false)
       expect(wrapper.get('[data-test="billing-submit"]').text()).toContain('Enviar corrección')
     })
@@ -367,5 +689,47 @@ describe('BillingAccountForm', () => {
       legalName: 'Juan Pérez',
       email: 'juan@correo.com',
     })
+  })
+
+  it('opens a saved document of another country on its origin, whatever the profile says', async () => {
+    profileCountryIso.value = 'EC'
+    const initial = {
+      idType: 'foreign_id' as const,
+      idNumber: '12.345.678-K',
+      legalName: 'Camila Rojas',
+      email: 'camila@correo.com',
+    }
+    const wrapper = mountForm(true, {
+      mode: 'edit',
+      prefill: { legalName: '', email: '' },
+      initial,
+      submitLabel: 'Guardar cambios',
+    })
+
+    expect(readProfileCountry).not.toHaveBeenCalled()
+    expect(checkedOf(wrapper, 'billing-id-origin')).toBe('foreign')
+    expect(labelsOf(wrapper, 'billing-id-type')).toEqual(['Pasaporte', 'Documento de mi país'])
+    expect(checkedOf(wrapper, 'billing-id-type')).toBe('foreign_id')
+    expect(input(wrapper, 'billing-id-number').value).toBe('12.345.678-K')
+
+    await submit(wrapper)
+
+    expect(wrapper.emitted('submit')).toEqual([[initial]])
+  })
+
+  it('opens a saved passport on another country and a saved cédula on Ecuador', () => {
+    const saved = { idNumber: 'AB12345', legalName: 'Ana', email: 'ana@correo.com' }
+    profileCountryIso.value = 'CO'
+
+    const passport = mountForm(false, { mode: 'edit', initial: { ...saved, idType: 'passport' } })
+    const cedula = mountForm(false, {
+      mode: 'edit',
+      initial: { ...saved, idType: 'national_id', idNumber: '1710034065' },
+    })
+
+    expect(checkedOf(passport, 'billing-id-origin')).toBe('foreign')
+    expect(checkedOf(passport, 'billing-id-type')).toBe('passport')
+    expect(checkedOf(cedula, 'billing-id-origin')).toBe('ecuador')
+    expect(checkedOf(cedula, 'billing-id-type')).toBe('national_id')
   })
 })

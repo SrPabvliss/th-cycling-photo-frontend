@@ -19,7 +19,7 @@ import {
   useUpdateBillingAccount,
 } from '../../../composables/mutations/use-update-billing-account'
 import { useMyBillingAccountsQuery } from '../../../composables/queries/use-my-billing-accounts'
-import { BILLING_ID_TYPE_OPTIONS } from '../../../constants/billing-account-form.schema'
+import { BILLING_ID_TYPE_LABELS } from '../../../constants/billing-account-form.schema'
 import type { ICreateBillingAccountRequest } from '../../../types/requests/billing-account.request'
 import type { IBillingAccount } from '../../../types/responses/billing-account.response'
 import {
@@ -43,8 +43,7 @@ const updateAccount = useUpdateBillingAccount()
 
 const accounts = computed(() => data.value?.accounts ?? [])
 const needsConsent = computed(() => data.value?.invoiceConsentGiven === false)
-const idTypeLabel = (account: IBillingAccount) =>
-  BILLING_ID_TYPE_OPTIONS.find((option) => option.value === account.idType)?.label ?? ''
+const idTypeLabel = (account: IBillingAccount) => BILLING_ID_TYPE_LABELS[account.idType]
 const prefill = computed(() => ({
   legalName: [session.currentUser?.firstName, session.currentUser?.lastName]
     .filter(Boolean)

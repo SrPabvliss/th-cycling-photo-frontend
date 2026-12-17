@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { nextTick, ref, useId } from 'vue'
 import { NButton } from 'naive-ui'
 
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
@@ -9,13 +9,14 @@ import {
   useBillingAccountForm,
   type BillingFormMode,
 } from '../../../composables/use-billing-account-form'
+import { useProfileCountryIso } from '../../../composables/use-profile-country-iso'
 import {
-  BILLING_ID_TYPE_OPTIONS,
+  BILLING_ID_ORIGIN_OPTIONS,
+  BILLING_ID_TYPE_BUYER_LABELS,
   billingAccountFieldValidators as v,
 } from '../../../constants/billing-account-form.schema'
 import { INVOICE_CONSENT } from '../../../constants/invoice-consent'
 import type { ICreateBillingAccountRequest } from '../../../types/requests/billing-account.request'
-import type { BillingIdType } from '../../../types/responses/billing-account.response'
 import type { IBillingServerError } from '../../../utils/billing-server-error'
 
 const props = withDefaults(
@@ -37,9 +38,16 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
+// A saved identification already says where it is from: only a new form asks the profile.
+const profileCountryIso = props.initial ? null : useProfileCountryIso()
+
 const {
   form,
   idType,
+  origin,
+  idTypes,
+  selectOrigin,
+  selectIdType,
   isEditing,
   asksConsent,
   idNumberError,
@@ -47,11 +55,14 @@ const {
   isSaving,
   idNumberValidator,
   idNumberPlaceholder,
+  idNumberHint,
+  idNumberInputMode,
 } = useBillingAccountForm({
   mode: props.mode,
   needsConsent: props.needsConsent,
   prefill: props.prefill,
   initial: props.initial,
+  defaultCountryIso: profileCountryIso ? () => profileCountryIso.value : undefined,
   serverError: () => props.serverError,
   onSaved: (id) => emit('saved', id),
   onSubmit: (request) => emit('submit', request),
@@ -59,6 +70,7 @@ const {
 
 const uid = useId()
 const ids = {
+  idOrigin: `${uid}-id-origin`,
   idType: `${uid}-id-type`,
   idNumber: `${uid}-id-number`,
   legalName: `${uid}-legal-name`,
@@ -82,6 +94,13 @@ async function save() {
   submitted.value = true
   await sendClientForm(form, formRef.value)
 }
+
+// The box leaves with the error: the focus goes back to the number it was about.
+async function useForeignDocument() {
+  selectOrigin('foreign')
+  await nextTick()
+  document.getElementById(ids.idNumber)?.focus()
+}
 </script>
 
 <template>
@@ -90,35 +109,48 @@ async function save() {
       Los cambios aplican a tus próximas compras.
     </p>
 
-    <form.Field name="idType">
-      <template #default="{ field }">
-        <fieldset class="billing-form__kinds" data-test="billing-id-type">
-          <legend class="billing-form__label">Tipo de identificación</legend>
-          <div class="billing-form__segments">
-            <label
-              v-for="option in BILLING_ID_TYPE_OPTIONS"
-              :key="option.value"
-              class="billing-form__segment"
-            >
-              <input
-                type="radio"
-                :name="ids.idType"
-                :value="option.value"
-                :checked="field.state.value === option.value"
-                @change="field.handleChange(option.value as BillingIdType)"
-              />
-              <span>{{ option.label }}</span>
-            </label>
-          </div>
-        </fieldset>
-      </template>
-    </form.Field>
+    <fieldset class="billing-form__kinds" data-test="billing-id-origin">
+      <legend class="billing-form__label">¿De dónde es tu documento?</legend>
+      <div class="billing-form__segments">
+        <label
+          v-for="option in BILLING_ID_ORIGIN_OPTIONS"
+          :key="option.value"
+          class="billing-form__segment"
+        >
+          <input
+            type="radio"
+            :name="ids.idOrigin"
+            :value="option.value"
+            :checked="origin === option.value"
+            @change="selectOrigin(option.value)"
+          />
+          <span>{{ option.label }}</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="billing-form__kinds" data-test="billing-id-type">
+      <legend class="billing-form__label">Tipo de identificación</legend>
+      <div class="billing-form__segments">
+        <label v-for="kind in idTypes" :key="kind" class="billing-form__segment">
+          <input
+            type="radio"
+            :name="ids.idType"
+            :value="kind"
+            :checked="idType === kind"
+            @change="selectIdType(kind)"
+          />
+          <span>{{ BILLING_ID_TYPE_BUYER_LABELS[kind] }}</span>
+        </label>
+      </div>
+    </fieldset>
 
     <form.Field name="idNumber" :validators="{ onSubmit: idNumberValidator }">
       <template #default="{ field }">
         <FormField
           :id="ids.idNumber"
           label="Número"
+          :hint="idNumberHint"
           :error="idNumberError ?? fieldErrorText(field, submitted)"
         >
           <template #default="{ id, describedby, invalid }">
@@ -126,7 +158,7 @@ async function save() {
               :id="id"
               data-test="billing-id-number"
               autocomplete="off"
-              :inputmode="idType === 'passport' ? 'text' : 'numeric'"
+              :inputmode="idNumberInputMode"
               :placeholder="idNumberPlaceholder"
               :aria-describedby="describedby"
               :aria-invalid="invalid"
@@ -135,6 +167,18 @@ async function save() {
             />
           </template>
         </FormField>
+        <!-- A cédula that fails may be a document of another country typed as one. -->
+        <div
+          v-if="idType === 'national_id' && (idNumberError ?? fieldErrorText(field, submitted))"
+          class="billing-form__way-out"
+          role="status"
+          data-test="billing-foreign-way-out"
+        >
+          <p>¿Tu documento es de otro país? Úsalo tal como aparece, sin cambiarlo.</p>
+          <button type="button" data-test="billing-use-foreign" @click="useForeignDocument">
+            Usar documento de otro país
+          </button>
+        </div>
       </template>
     </form.Field>
 
