@@ -1,0 +1,289 @@
+/*
+ * The permission screen has the look of the recap it opens (paper, navy, race colours), the same
+ * in both schemes: its colours are its own, not the app's, and it sits one step over the recap
+ * frame (1000), which is outside the client's scale of layers too.
+ *
+ * Everything is in sight without scrolling: on a phone the drawing takes the room the words leave
+ * (down to a strip on a short screen); on a desktop it is a banner over two columns. Scrolling
+ * stays only as the way out when even that does not fit.
+ */
+.community-consent {
+  --consent-paper: #f4efe3;
+  --consent-navy: #0a1e34;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  box-sizing: border-box;
+  justify-content: center;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--consent-navy);
+  font-family: var(--tt-font-sans);
+}
+
+.community-consent__card {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 440px;
+  min-block-size: 100%;
+  background: var(--consent-paper);
+  color: var(--consent-navy);
+}
+
+/* It grows first, up to the drawing's own shape; what is left over goes to the sheet. */
+.community-consent__art {
+  display: block;
+  flex: 1000 1 0;
+  min-block-size: 84px;
+  max-block-size: calc(min(100vw, 440px) * 2 / 3);
+  background: var(--consent-navy);
+}
+
+.community-consent__art img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  /* What is cut when the box is flatter is the ground, never the bunting. */
+  object-position: top;
+}
+
+.community-consent__sheet {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-areas:
+    'title'
+    'text'
+    'benefits'
+    'accept'
+    'later'
+    'small';
+  align-content: start;
+  gap: 10px;
+  padding: 18px 20px 16px;
+}
+
+.community-consent__title {
+  grid-area: title;
+  margin: 0;
+  font-family: var(--tt-font-display);
+  font-size: 28px;
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.community-consent__text {
+  grid-area: text;
+  margin: 0;
+  color: #22364d;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.community-consent__benefits {
+  display: flex;
+  grid-area: benefits;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.community-consent__benefit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #3a4b5f;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.community-consent__benefit img {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.community-consent__benefit strong {
+  display: block;
+  color: var(--consent-navy);
+  font-size: 14.5px;
+}
+
+.community-consent__accept,
+.community-consent__later {
+  border: 0;
+  border-radius: 999px;
+  font: 800 15px var(--tt-font-sans);
+  cursor: pointer;
+}
+
+.community-consent__accept {
+  grid-area: accept;
+  min-block-size: 48px;
+  margin-block-start: 2px;
+  padding: 12px 14px;
+  background: var(--consent-navy);
+  color: var(--consent-paper);
+}
+
+.community-consent__later {
+  grid-area: later;
+  min-block-size: 40px;
+  padding: 4px;
+  background: transparent;
+  color: #4a5b6e;
+}
+
+.community-consent__accept:disabled,
+.community-consent__later:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.community-consent__accept:focus-visible,
+.community-consent__later:focus-visible,
+.community-consent__small a:focus-visible {
+  outline: 3px solid #f2b632;
+  outline-offset: 2px;
+}
+
+.community-consent__small {
+  grid-area: small;
+  margin: 0;
+  padding-block-start: 8px;
+  border-block-start: 1px solid #ddd6c4;
+  color: #5d6a7a;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.community-consent__small a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* A short phone screen: tighter, so the buttons and the small print stay in sight. */
+@media (max-width: 599px) and (max-height: 700px) {
+  .community-consent__sheet {
+    gap: 8px;
+    padding: 14px 18px 12px;
+  }
+
+  .community-consent__title {
+    font-size: 25px;
+  }
+
+  .community-consent__text {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .community-consent__benefits {
+    gap: 6px;
+  }
+
+  .community-consent__benefit img {
+    inline-size: 34px;
+    block-size: 34px;
+  }
+
+  .community-consent__accept {
+    min-block-size: 44px;
+    padding-block: 10px;
+  }
+
+  .community-consent__later {
+    min-block-size: 34px;
+  }
+}
+
+/* A tablet: the phone card, centred. */
+@media (min-width: 600px) {
+  .community-consent {
+    padding: 24px;
+  }
+
+  /* Auto margins centre it and, unlike centring the row, keep its top reachable when it is taller than the window. */
+  .community-consent__card {
+    min-block-size: 0;
+    margin-block: auto;
+    overflow: hidden;
+    border-radius: 22px;
+  }
+
+  .community-consent__art {
+    flex: none;
+    block-size: min(calc(440px * 2 / 3), 30dvh);
+  }
+
+  .community-consent__sheet {
+    padding: 20px 24px 20px;
+  }
+}
+
+/* A desktop: the drawing as a banner, the invitation on the left and what it brings on the right. */
+@media (min-width: 900px) {
+  .community-consent__card {
+    max-inline-size: 920px;
+  }
+
+  .community-consent__art {
+    block-size: min(256px, 28dvh);
+    max-block-size: none;
+  }
+
+  .community-consent__sheet {
+    grid-template-areas:
+      'title benefits'
+      'text benefits'
+      'accept benefits'
+      'later benefits'
+      'small small';
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 44px;
+    padding: 30px 40px 26px;
+  }
+
+  .community-consent__title {
+    font-size: 34px;
+  }
+
+  .community-consent__text {
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+
+  .community-consent__benefits {
+    align-self: center;
+    gap: 12px;
+  }
+
+  .community-consent__benefit {
+    font-size: 13.5px;
+  }
+
+  .community-consent__benefit img {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .community-consent__later {
+    min-block-size: 36px;
+  }
+
+  .community-consent__small {
+    margin-block-start: 6px;
+    padding-block-start: 12px;
+    font-size: 11.5px;
+  }
+}

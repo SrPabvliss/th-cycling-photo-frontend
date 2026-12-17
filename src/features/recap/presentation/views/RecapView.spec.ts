@@ -25,6 +25,14 @@ vi.mock('../../composables/queries/use-my-recap', async () => {
   }
 })
 
+const setConsent = vi.fn()
+vi.mock('@/features/account/composables/mutations/use-set-community-experience', async () => {
+  const { ref } = await import('vue')
+  return {
+    useSetCommunityExperience: () => ({ isPending: ref(false), mutateAsync: setConsent }),
+  }
+})
+
 import RecapView from './RecapView.vue'
 
 const recap = (version = ''): IMyRecap => ({
@@ -79,6 +87,7 @@ describe('RecapView', () => {
   beforeEach(() => {
     Object.assign(query, { data: undefined, error: null, status: 'pending', isFetching: false })
     refetch.mockReset()
+    setConsent.mockReset()
   })
   afterEach(() => {
     while (mounted.value.length) mounted.value.pop()!.unmount()
@@ -212,5 +221,68 @@ describe('RecapView', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.fullPath).toBe('/account/orders?tab=recaps')
+  })
+
+  describe('community experience permission', () => {
+    const refused = () =>
+      Object.assign(query, { status: 'error', error: { response: { status: 403 } } })
+
+    it('asks for the permission when the server refuses the recap without it', async () => {
+      refused()
+      const { wrapper, post, say } = await mountView()
+      await say('recap-player:ready')
+
+      expect(wrapper.get('[data-state]').attributes('data-state')).toBe('consent')
+      expect(wrapper.text()).toContain('Vivamos más carreras juntos')
+      expect(wrapper.text()).toContain('No es para enviarte ofertas ni publicidad')
+      expect(post).not.toHaveBeenCalled()
+    })
+
+    it('records the permission and asks for the recap again on accepting', async () => {
+      refused()
+      setConsent.mockResolvedValue(undefined)
+      const { wrapper } = await mountView()
+
+      await wrapper.get('[data-test="community-consent-accept"]').trigger('click')
+      await flushPromises()
+
+      expect(setConsent).toHaveBeenCalledWith(true)
+      expect(refetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('stays on the screen, without asking for the recap, when recording fails', async () => {
+      refused()
+      setConsent.mockRejectedValue(new Error('offline'))
+      const { wrapper } = await mountView()
+
+      await wrapper.get('[data-test="community-consent-accept"]').trigger('click')
+      await flushPromises()
+
+      expect(refetch).not.toHaveBeenCalled()
+      expect(wrapper.find('[data-test="community-consent-accept"]').exists()).toBe(true)
+    })
+
+    it('leaves to "Mis recaps", recording nothing, on "Ahora no"', async () => {
+      refused()
+      const { wrapper, router } = await mountView()
+
+      await wrapper.get('[data-test="community-consent-later"]').trigger('click')
+      await flushPromises()
+
+      expect(setConsent).not.toHaveBeenCalled()
+      expect(router.currentRoute.value.fullPath).toBe('/account/orders?tab=recaps')
+    })
+
+    it('shows the recap, not the permission, once the server answers with it', async () => {
+      refused()
+      const { wrapper } = await mountView()
+      expect(wrapper.find('[data-test="community-consent-accept"]').exists()).toBe(true)
+
+      Object.assign(query, { data: recap(), status: 'success', error: null })
+      await flushPromises()
+
+      expect(wrapper.find('[data-test="community-consent-accept"]').exists()).toBe(false)
+      expect(wrapper.get('[data-state]').attributes('data-state')).toBe('ready')
+    })
   })
 })
