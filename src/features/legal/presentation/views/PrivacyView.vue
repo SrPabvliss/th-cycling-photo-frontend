@@ -165,6 +165,13 @@ import { LEGAL_PATHS } from '../../routes'
             </td>
             <td>Consentimiento, opcional y separado de esta política</td>
           </tr>
+          <tr>
+            <td>
+              Prepararte recuerdos personalizados, como tu recap del año, incluirte en sorteos y
+              premios, y conocer mejor a la comunidad, si lo aceptas
+            </td>
+            <td>Consentimiento, opcional y separado de esta política</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -192,6 +199,36 @@ import { LEGAL_PATHS } from '../../routes'
         de tu cuenta, con el enlace que va en cada correo o escribiéndonos a
         <a href="mailto:info@titantv.com.ec">info@titantv.com.ec</a>. Puedes hacerlo cuando quieras
         y no afecta a tus pedidos.
+      </li>
+    </ul>
+
+    <h3 id="experiencia">Recuerdos, sorteos y comunidad (opcional)</h3>
+
+    <p>
+      Si lo aceptas, usamos los datos que ya tenemos de ti para tres cosas: prepararte recuerdos
+      personalizados, como tu recap del año; incluirte en sorteos y premios, que pueden ser por
+      provincia, edad, género o categoría; y conocer mejor a la comunidad con análisis propios de
+      Titan TV. No es para enviarte ofertas ni publicidad.
+    </p>
+    <ul>
+      <li>
+        <strong>Datos que usamos:</strong> los de tu perfil (nombre, fecha de nacimiento, género,
+        provincia y ciudad), las carreras en las que tienes fotos, tus fotos compradas y tu
+        historial de compras.
+      </li>
+      <li>
+        <strong>Base legal:</strong> tu consentimiento. Es opcional y separado de esta política:
+        puedes usar Titan TV y comprar tus fotos sin aceptarlo. Sin él no podemos mostrarte tu recap
+        ni incluirte en sorteos.
+      </li>
+      <li>
+        <strong>Con quién se comparte:</strong> con nadie. Si ganas un sorteo, te pedimos permiso
+        antes de publicar tu nombre.
+      </li>
+      <li>
+        <strong>Cómo retirarlo:</strong> con el interruptor «Recuerdos, sorteos y comunidad» de tu
+        perfil o escribiéndonos a <a href="mailto:info@titantv.com.ec">info@titantv.com.ec</a>.
+        Puedes hacerlo cuando quieras y no afecta a tus pedidos.
       </li>
     </ul>
 

@@ -2,6 +2,7 @@ export const CONSENT_TYPE_LABELS: Record<string, string> = {
   terms: 'Términos',
   privacy: 'Privacidad',
   community_emails: 'Correos de fechas especiales',
+  community_experience: 'Recuerdos, sorteos y comunidad',
 }
 
 export const BUYER_DETAIL_FALLBACKS = {
