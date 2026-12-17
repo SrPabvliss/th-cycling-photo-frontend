@@ -14,6 +14,7 @@ import { fieldErrorText, sendClientForm } from '@/shared/utils/form.utils'
 import AuthPage from '../components/AuthPage/AuthPage.vue'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import FormField from '@/shared/components/form/FormField/FormField.vue'
+import PasswordInput from '@/shared/components/form/PasswordInput/PasswordInput.vue'
 import {
   useResetPasswordMutation,
   useValidateResetTokenMutation,
@@ -157,9 +158,8 @@ async function save() {
               :error="fieldErrorText(field, submitted)"
             >
               <template #default="{ id, describedby, invalid }">
-                <input
+                <PasswordInput
                   :id="id"
-                  type="password"
                   autocomplete="new-password"
                   :aria-describedby="describedby"
                   :aria-invalid="invalid"
@@ -181,9 +181,8 @@ async function save() {
             :error="fieldErrorText(field, submitted)"
           >
             <template #default="{ id, describedby, invalid }">
-              <input
+              <PasswordInput
                 :id="id"
-                type="password"
                 autocomplete="new-password"
                 :aria-describedby="describedby"
                 :aria-invalid="invalid"

@@ -9,6 +9,7 @@ import PhonesSection from './PhonesSection.vue'
 const phones = ref<IUserPhone[]>([])
 const remove = vi.fn()
 const add = vi.fn()
+const update = vi.fn()
 const success = vi.fn()
 const phonesAskedWith = vi.fn()
 
@@ -23,11 +24,25 @@ vi.mock('../../../composables/queries/use-my-phones', () => ({
     }
   ),
 }))
+const profileCountryId = ref<number | null>(null)
+vi.mock('../../../composables/queries/use-my-profile', () => ({
+  useMyProfileQuery: () => ({
+    data: computed(() => ({ countryId: profileCountryId.value })),
+  }),
+}))
+vi.mock('@/features/locations/composables/queries/use-countries', () => ({
+  useCountriesQuery: () => ({
+    data: ref([
+      { id: 63, name: 'Ecuador', isoCode: 'EC' },
+      { id: 47, name: 'Colombia', isoCode: 'CO' },
+    ]),
+  }),
+}))
 vi.mock('../../../composables/mutations/use-add-phone', () => ({
   useAddPhone: () => ({ mutateAsync: add, isPending: ref(false) }),
 }))
 vi.mock('../../../composables/mutations/use-update-phone', () => ({
-  useUpdatePhone: () => ({ mutateAsync: vi.fn(), isPending: ref(false) }),
+  useUpdatePhone: () => ({ mutateAsync: update, isPending: ref(false) }),
 }))
 vi.mock('../../../composables/mutations/use-delete-phone', () => ({
   useDeletePhone: () => ({ mutateAsync: remove, isPending: ref(false) }),
@@ -40,19 +55,47 @@ vi.mock('naive-ui', async (original) => ({
   useMessage: () => ({ success }),
 }))
 vi.mock('intl-tel-input/styles', () => ({}))
+// The real phone input is checked in phone-input.spec.ts; this one keeps its contract: it starts
+// on the country it is given, sends the full number with "+" and says whether it is valid (nine
+// digits after the code for Ecuador, ten for Colombia), only when that changes.
+const DIAL_CODES: Record<string, { dialCode: string; digits: number }> = {
+  ec: { dialCode: '593', digits: 9 },
+  co: { dialCode: '57', digits: 10 },
+}
+const phoneInputOptions = vi.fn()
 vi.mock('intl-tel-input/vueWithUtils', () => ({
   default: defineComponent({
-    props: { inputProps: { type: Object, default: () => ({}) }, options: Object },
+    props: {
+      inputProps: { type: Object, default: () => ({}) },
+      options: { type: Object, default: () => ({}) },
+      usePreciseValidation: Boolean,
+      value: { type: String, default: '' },
+    },
     emits: ['changeNumber', 'changeValidity'],
-    setup(props, { emit }) {
+    setup(props, { emit, expose }) {
+      phoneInputOptions({ ...props.options, usePreciseValidation: props.usePreciseValidation })
+      const saved = Object.values(DIAL_CODES).find((each) =>
+        props.value.startsWith(`+${each.dialCode}`),
+      )
+      const country = saved ?? DIAL_CODES[props.options.initialCountry as string]!
+      let typed = props.value.replace(`+${country.dialCode}`, '')
+      const isValid = () => typed.length === country.digits
+      // A saved number is judged when it mounts, without announcing it.
+      let announced = props.value ? isValid() : undefined
+      expose({
+        instance: {
+          getSelectedCountryData: () => ({ dialCode: country.dialCode }),
+          isValidNumberPrecise: isValid,
+        },
+      })
       return () =>
         h('input', {
           ...props.inputProps,
           type: 'tel',
           onInput: (event: Event) => {
-            const digits = (event.target as HTMLInputElement).value.replace(/\D/g, '')
-            emit('changeNumber', digits ? `+593${digits}` : '')
-            emit('changeValidity', digits.length === 9)
+            typed = (event.target as HTMLInputElement).value.replace(/\D/g, '')
+            emit('changeNumber', typed ? `+${country.dialCode}${typed}` : '')
+            if (isValid() !== announced) emit('changeValidity', (announced = isValid()))
           },
         })
     },
@@ -80,8 +123,11 @@ describe('PhonesSection', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
     phones.value = [phone('p1', true), phone('p2', false, false)]
+    profileCountryId.value = null
+    phoneInputOptions.mockClear()
     remove.mockReset()
     add.mockReset()
+    update.mockReset()
     success.mockReset()
   })
   afterEach(() => {
@@ -195,6 +241,100 @@ describe('PhonesSection', () => {
     expect(wrapper.text()).toContain('Ya registraste este número de teléfono')
     expect(wrapper.text()).not.toContain('Intenta de nuevo en un momento.')
     expect(success).not.toHaveBeenCalled()
+  })
+
+  it('refuses an Ecuadorian number that is one digit short, naming the code', async () => {
+    const wrapper = await mountSection()
+
+    await buttonNamed(wrapper, 'Agregar teléfono')!.trigger('click')
+    await flushPromises()
+    await wrapper.get('#telefono-numero').setValue('99123456')
+    await buttonNamed(wrapper, 'Guardar teléfono')!.trigger('click')
+    await flushPromises()
+
+    expect(document.getElementById('telefono-numero-error')?.textContent?.trim()).toBe(
+      'Ese número no es un celular válido para el código +593.',
+    )
+    expect(add).not.toHaveBeenCalled()
+  })
+
+  it('asks the input for real numbers, not only for a possible length, and gives no fixed example', async () => {
+    const wrapper = await mountSection()
+
+    await buttonNamed(wrapper, 'Agregar teléfono')!.trigger('click')
+    await flushPromises()
+
+    expect(phoneInputOptions).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        usePreciseValidation: true,
+        allowedNumberTypes: ['MOBILE'],
+        strictMode: true,
+        initialCountry: 'ec',
+      }),
+    )
+    expect(wrapper.get('#telefono-numero').attributes('placeholder')).toBeUndefined()
+  })
+
+  it('starts a new number on the code of the country the buyer lives in', async () => {
+    profileCountryId.value = 47
+    add.mockResolvedValue({ id: 'p3' })
+    const wrapper = await mountSection()
+
+    await buttonNamed(wrapper, 'Agregar teléfono')!.trigger('click')
+    await flushPromises()
+    expect(phoneInputOptions).toHaveBeenLastCalledWith(
+      expect.objectContaining({ initialCountry: 'co' }),
+    )
+
+    // A number that would be right in Ecuador is not in Colombia: the error names +57.
+    await wrapper.get('#telefono-numero').setValue('991234567')
+    await buttonNamed(wrapper, 'Guardar teléfono')!.trigger('click')
+    await flushPromises()
+    expect(document.getElementById('telefono-numero-error')?.textContent?.trim()).toBe(
+      'Ese número no es un celular válido para el código +57.',
+    )
+
+    await wrapper.get('#telefono-numero').setValue('3001234567')
+    await buttonNamed(wrapper, 'Guardar teléfono')!.trigger('click')
+    await flushPromises()
+    expect(add).toHaveBeenCalledWith({
+      phoneNumber: '+573001234567',
+      label: undefined,
+      isWhatsapp: true,
+    })
+  })
+
+  it('opens a saved number on its own code, whatever the country of residence', async () => {
+    phones.value = [{ ...phone('p1', true), phoneNumber: '+573001234567' }]
+    const wrapper = await mountSection()
+
+    await wrapper.findAll('.phones-section__row')[0]!.trigger('click')
+    await flushPromises()
+    await wrapper.get('#telefono-numero').setValue('300123456')
+    await buttonNamed(wrapper, 'Guardar teléfono')!.trigger('click')
+    await flushPromises()
+
+    expect(document.getElementById('telefono-numero-error')?.textContent?.trim()).toBe(
+      'Ese número no es un celular válido para el código +57.',
+    )
+  })
+
+  // The input only announces validity when it changes: a saved number that was never valid
+  // must not pass as valid while it is rewritten into another wrong one.
+  it('refuses a wrong number written over a saved one that was already wrong', async () => {
+    phones.value = [{ ...phone('p1', true), phoneNumber: '+59399123456' }]
+    const wrapper = await mountSection()
+
+    await wrapper.findAll('.phones-section__row')[0]!.trigger('click')
+    await flushPromises()
+    await wrapper.get('#telefono-numero').setValue('9912345')
+    await buttonNamed(wrapper, 'Guardar teléfono')!.trigger('click')
+    await flushPromises()
+
+    expect(document.getElementById('telefono-numero-error')?.textContent?.trim()).toBe(
+      'Ese número no es un celular válido para el código +593.',
+    )
+    expect(update).not.toHaveBeenCalled()
   })
 
   it('names an empty number', async () => {

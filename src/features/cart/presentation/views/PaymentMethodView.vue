@@ -8,7 +8,7 @@ import { useBillingSelection } from '@/features/account/composables/use-billing-
 import { useCartState } from '@/shared/cart'
 import { useEventPaymentOptionsQuery } from '@/shared/composables/use-event-payment-options'
 import { quotePhotos } from '@/shared/pricing/quote'
-import { formatMoney } from '@/shared/pricing/tier-cards'
+import { formatTotal } from '@/shared/pricing/tier-cards'
 import { usePricingTiersQuery } from '@/shared/pricing/use-pricing-tiers'
 import type { PaymentMethod } from '@/shared/types/payment-method.types'
 import { usePlaceOrder } from '../../composables/use-place-order'
@@ -71,7 +71,7 @@ const galleryPath = computed(() =>
 const { data: pricing } = usePricingTiersQuery()
 const total = computed(() => {
   const quote = pricing.value ? quotePhotos(pricing.value.tiers, count.value) : null
-  return quote && pricing.value ? formatMoney(quote.total, pricing.value.currency) : null
+  return quote && pricing.value ? formatTotal(quote.total, pricing.value.currency) : null
 })
 
 const { isBillingLoaded, billingAccounts, needsInvoiceConsent } = useBillingSelection(() => true)

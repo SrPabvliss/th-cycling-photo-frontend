@@ -123,6 +123,13 @@ describe('BillingSection', () => {
     expect(buttonIn(wrapper, 'Agregar datos de facturación')).toBeDefined()
   })
 
+  it('names a document of another country by its kind', async () => {
+    accounts.value = [{ ...account('b1', true), idType: 'foreign_id', idNumber: '12.345.678-K' }]
+    const wrapper = await mountSection()
+
+    expect(cards(wrapper)[0]!.text()).toContain('Documento de otro país 12.345.678-K')
+  })
+
   it('shows each account and marks the default one', async () => {
     const wrapper = await mountSection()
 

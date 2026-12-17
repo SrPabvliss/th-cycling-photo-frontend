@@ -2,16 +2,8 @@
 import { computed } from 'vue'
 
 import { INVOICE_CONSENT } from '@/features/account/constants/invoice-consent'
-import type {
-  BillingIdType,
-  IBillingAccount,
-} from '@/features/account/types/responses/billing-account.response'
-
-const ID_TYPE_LABELS: Record<BillingIdType, string> = {
-  national_id: 'Cédula',
-  ruc: 'RUC',
-  passport: 'Pasaporte',
-}
+import { BILLING_ID_TYPE_LABELS } from '@/features/account/constants/billing-account-form.schema'
+import type { IBillingAccount } from '@/features/account/types/responses/billing-account.response'
 
 const props = defineProps<{
   accounts: IBillingAccount[]
@@ -63,7 +55,7 @@ const emailParts = computed(() => {
       </div>
       <strong class="billing-card__name">{{ selected.legalName }}</strong>
       <span class="billing-card__line">
-        {{ ID_TYPE_LABELS[selected.idType] }} {{ selected.idNumber }}
+        {{ BILLING_ID_TYPE_LABELS[selected.idType] }} {{ selected.idNumber }}
       </span>
       <!-- A long email breaks at the @, not wherever the line ends. -->
       <span class="billing-card__line billing-card__email" data-test="billing-email"

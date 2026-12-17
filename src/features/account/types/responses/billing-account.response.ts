@@ -1,4 +1,4 @@
-export type BillingIdType = 'ruc' | 'national_id' | 'passport'
+export type BillingIdType = 'ruc' | 'national_id' | 'passport' | 'foreign_id'
 
 export interface IApiBillingAccount {
   id: string

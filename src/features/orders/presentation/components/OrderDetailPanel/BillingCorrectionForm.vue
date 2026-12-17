@@ -1,14 +1,21 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { NAlert, NButton, NFormItem, NInput, NRadioButton, NRadioGroup } from 'naive-ui'
 
 import { useBillingAccountForm } from '@/features/account/composables/use-billing-account-form'
 import {
-  BILLING_ID_TYPE_OPTIONS,
+  BILLING_ID_ORIGIN_OPTIONS,
+  BILLING_ID_TYPE_LABELS,
   billingAccountFieldValidators as v,
 } from '@/features/account/constants/billing-account-form.schema'
 import type { ICreateBillingAccountRequest } from '@/features/account/types/requests/billing-account.request'
 import type { IBillingServerError } from '@/features/account/utils/billing-server-error'
 import { fieldInput, fieldStatus } from '@/shared/utils/form.utils'
+
+// The shared words for a document of another country speak to the buyer ("tu documento"). Here
+// the organizer reads them, about someone else's document.
+const FOREIGN_ID_PLACEHOLDER = 'Como aparece en el documento'
+const FOREIGN_ID_HINT = 'Cédula, DNI, RUT u otro documento de identidad de su país.'
 
 // The organizer corrects the billing data of an invoice. The panel keeps its own look: the
 // client billing form has another one.
@@ -27,16 +34,35 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-const { form, idType, idNumberError, alertError, idNumberValidator, idNumberPlaceholder } =
-  useBillingAccountForm({
-    mode: 'correct',
-    needsConsent: false,
-    prefill: { legalName: props.initial.legalName, email: props.initial.email },
-    initial: props.initial,
-    serverError: () => props.serverError,
-    onSaved: () => {},
-    onSubmit: (request) => emit('submit', request),
-  })
+const {
+  form,
+  idType,
+  origin,
+  idTypes,
+  selectOrigin,
+  selectIdType,
+  idNumberError,
+  alertError,
+  idNumberValidator,
+  idNumberPlaceholder: sharedPlaceholder,
+  idNumberHint: sharedHint,
+  idNumberInputMode,
+} = useBillingAccountForm({
+  mode: 'correct',
+  needsConsent: false,
+  prefill: { legalName: props.initial.legalName, email: props.initial.email },
+  initial: props.initial,
+  serverError: () => props.serverError,
+  onSaved: () => {},
+  onSubmit: (request) => emit('submit', request),
+})
+
+const idNumberPlaceholder = computed(() =>
+  idType.value === 'foreign_id' ? FOREIGN_ID_PLACEHOLDER : sharedPlaceholder.value,
+)
+const idNumberHint = computed(() =>
+  idType.value === 'foreign_id' ? FOREIGN_ID_HINT : sharedHint.value,
+)
 </script>
 
 <template>
@@ -50,25 +76,37 @@ const { form, idType, idNumberError, alertError, idNumberValidator, idNumberPlac
       }
     "
   >
-    <form.Field name="idType">
-      <template v-slot="{ field }">
-        <NFormItem label="Tipo de identificación" required>
-          <NRadioGroup
-            :value="field.state.value"
-            size="medium"
-            data-test="billing-id-type"
-            @update:value="field.handleChange"
-          >
-            <NRadioButton
-              v-for="option in BILLING_ID_TYPE_OPTIONS"
-              :key="option.value"
-              :value="option.value"
-              :label="option.label"
-            />
-          </NRadioGroup>
-        </NFormItem>
-      </template>
-    </form.Field>
+    <NFormItem label="¿De dónde es el documento?" required>
+      <NRadioGroup
+        :value="origin"
+        size="medium"
+        data-test="billing-id-origin"
+        @update:value="selectOrigin"
+      >
+        <NRadioButton
+          v-for="option in BILLING_ID_ORIGIN_OPTIONS"
+          :key="option.value"
+          :value="option.value"
+          :label="option.label"
+        />
+      </NRadioGroup>
+    </NFormItem>
+
+    <NFormItem label="Tipo de identificación" required>
+      <NRadioGroup
+        :value="idType"
+        size="medium"
+        data-test="billing-id-type"
+        @update:value="selectIdType"
+      >
+        <NRadioButton
+          v-for="kind in idTypes"
+          :key="kind"
+          :value="kind"
+          :label="BILLING_ID_TYPE_LABELS[kind]"
+        />
+      </NRadioGroup>
+    </NFormItem>
 
     <form.Field
       name="idNumber"
@@ -80,13 +118,13 @@ const { form, idType, idNumberError, alertError, idNumberValidator, idNumberPlac
           required
           v-bind="fieldStatus(field)"
           :validation-status="idNumberError ? 'error' : fieldStatus(field).validationStatus"
-          :feedback="idNumberError ?? fieldStatus(field).feedback"
+          :feedback="idNumberError ?? fieldStatus(field).feedback ?? idNumberHint"
         >
           <NInput
             data-test="billing-id-number"
             :placeholder="idNumberPlaceholder"
             :input-props="{
-              inputmode: idType === 'passport' ? 'text' : 'numeric',
+              inputmode: idNumberInputMode,
               autocomplete: 'off',
             }"
             v-bind="fieldInput(field)"

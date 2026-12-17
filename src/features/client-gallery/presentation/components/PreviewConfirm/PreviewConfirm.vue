@@ -15,7 +15,7 @@ import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import { paymentOptionsProblem } from '@/shared/composables/payment-options-problem'
 import { useEventPaymentOptionsQuery } from '@/shared/composables/use-event-payment-options'
 import { quotePhotos } from '@/shared/pricing/quote'
-import { formatMoney } from '@/shared/pricing/tier-cards'
+import { formatMoney, formatTotal } from '@/shared/pricing/tier-cards'
 import { usePricingTiersQuery } from '@/shared/pricing/use-pricing-tiers'
 import type { PaymentMethod } from '@/shared/types/payment-method.types'
 import type { CheckoutProblem } from '@/shared/utils/checkout-error'
@@ -228,7 +228,9 @@ async function confirm() {
             <span class="preview-confirm__muted">
               Total · {{ count }} {{ count === 1 ? 'foto' : 'fotos' }}
             </span>
-            <span class="preview-confirm__total">{{ money(quote.total) }}</span>
+            <span class="preview-confirm__total">{{
+              formatTotal(quote.total, pricing?.currency ?? '')
+            }}</span>
           </div>
         </div>
       </div>

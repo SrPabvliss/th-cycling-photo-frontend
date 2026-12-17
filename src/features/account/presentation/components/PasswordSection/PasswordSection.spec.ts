@@ -114,4 +114,27 @@ describe('PasswordSection', () => {
     expect(value(wrapper, 'clave-nueva')).toBe('')
     expect(value(wrapper, 'clave-repite')).toBe('')
   })
+
+  it('lets each password be seen on its own, hidden to begin with', async () => {
+    const wrapper = await mountSection()
+
+    const toggles = wrapper.findAll('[data-test="password-toggle"]')
+    const input = (toggle: (typeof toggles)[number]) =>
+      wrapper.get(`#${toggle.attributes('aria-controls')}`)
+    const types = () => toggles.map((toggle) => input(toggle).attributes('type'))
+
+    expect(types()).toEqual(['password', 'password', 'password'])
+    expect(toggles.map((toggle) => input(toggle).attributes('autocomplete'))).toEqual([
+      'current-password',
+      'new-password',
+      'new-password',
+    ])
+    expect(toggles[0]!.attributes('aria-label')).toBe('Mostrar contraseña')
+
+    await toggles[0]!.trigger('click')
+
+    expect(types()).toEqual(['text', 'password', 'password'])
+    expect(toggles[0]!.attributes('aria-label')).toBe('Ocultar contraseña')
+    expect(toggles[0]!.attributes('aria-pressed')).toBeUndefined()
+  })
 })

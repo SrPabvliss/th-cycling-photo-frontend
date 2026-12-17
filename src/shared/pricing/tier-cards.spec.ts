@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bestOpenTier, buildTierCards, formatMoney } from './tier-cards'
+import { bestOpenTier, buildTierCards, formatMoney, formatTotal } from './tier-cards'
 
 const REAL_TIERS = [
   { minQty: 1, maxQty: 2, pricePerPhoto: 4 },
@@ -142,5 +142,15 @@ describe('bestOpenTier', () => {
     ).toBeNull()
     expect(bestOpenTier([{ minQty: 1, maxQty: 2, pricePerPhoto: 2 }])).toBeNull()
     expect(bestOpenTier([])).toBeNull()
+  })
+})
+
+describe('formatTotal', () => {
+  it('names the currency after the amount', () => {
+    expect(formatTotal(9, 'USD')).toBe('$9,00 USD')
+  })
+
+  it('does not repeat a currency that is not an ISO code', () => {
+    expect(formatTotal(4, 'dólares')).toBe('dólares 4,00')
   })
 })

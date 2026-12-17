@@ -267,7 +267,7 @@ describe('CheckoutView', () => {
     expect(wrapper.text()).toContain('Mama Rumi 2026')
     expect(wrapper.findAll('.order-summary__thumb')).toHaveLength(3)
     expect(wrapper.get('.order-summary__unit').text()).toContain('$3,00')
-    expect(wrapper.get('.order-summary__total').text()).toBe('$9,00')
+    expect(wrapper.get('.order-summary__total').text()).toBe('$9,00 USD')
     expect(wrapper.text()).toContain('Con 4 fotos más, todas bajan a $2,50 c/u')
   })
 
@@ -742,7 +742,7 @@ describe('CheckoutView', () => {
     await flushPromises()
 
     expect(wrapper.get('.order-summary__price').element).toBe(block)
-    expect(wrapper.get('.order-summary__total').text()).toBe('$8,00')
+    expect(wrapper.get('.order-summary__total').text()).toBe('$8,00 USD')
     expect(primary(wrapper).text()).toBe('Confirmar pedido · $8,00')
   })
 

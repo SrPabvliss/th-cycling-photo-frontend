@@ -15,7 +15,7 @@ import { EmptyState } from '@/shared/components/empty-state'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import { ErrorState, TtSkeleton, useLoadPhase } from '@/shared/components/loading'
 import { useVisiblePolling } from '@/shared/composables/use-visible-polling'
-import { formatMoney } from '@/shared/pricing/tier-cards'
+import { formatTotal } from '@/shared/pricing/tier-cards'
 import { failedStatus, generalProblem, type IFormProblem } from '@/shared/utils/form-problem'
 import { useCartStore } from '@/shared/stores/cart.store'
 import { maskPhone } from '@/shared/utils/mask-phone'
@@ -125,7 +125,7 @@ const amount = computed(() => {
   if (!order.value) return null
   if (order.value.state === 'gifted') return 'Gratis'
   if (order.value.subtotal == null || !order.value.currency) return null
-  return formatMoney(Number(order.value.subtotal), order.value.currency)
+  return formatTotal(Number(order.value.subtotal), order.value.currency)
 })
 // Only when the api names the event: a name alone could lead to another one.
 const eventGallery = computed(() =>
