@@ -11,6 +11,7 @@ const register = vi.fn()
 const isRegistering = ref(false)
 const sendCode = vi.fn()
 const setCountry = vi.fn()
+const phoneInputOptions = vi.fn()
 
 vi.mock('../../../composables/use-auth', () => ({
   useAuth: () => ({ register, isRegistering }),
@@ -39,9 +40,14 @@ vi.mock('intl-tel-input/styles', () => ({}))
 // with "+" and says whether it is valid (nine digits after the code, like Ecuador's).
 vi.mock('intl-tel-input/vueWithUtils', () => ({
   default: defineComponent({
-    props: { inputProps: { type: Object, default: () => ({}) }, options: Object },
+    props: {
+      inputProps: { type: Object, default: () => ({}) },
+      options: Object,
+      usePreciseValidation: Boolean,
+    },
     emits: ['changeNumber', 'changeValidity', 'changeCountry'],
     setup(props, { emit, expose }) {
+      phoneInputOptions({ ...props.options, usePreciseValidation: props.usePreciseValidation })
       expose({ instance: { setCountry } })
       return () =>
         h('input', {
@@ -342,5 +348,52 @@ describe('sign up', () => {
     expect(wrapper.text()).toContain(
       'Aquí te escribimos por tus pedidos. Si tu número es de otro país, cambia el código.',
     )
+  })
+
+  it('lets each password be seen on its own, hidden to begin with', async () => {
+    const { wrapper } = await mountView()
+
+    const toggles = wrapper.findAll('[data-test="password-toggle"]')
+    const input = (toggle: (typeof toggles)[number]) =>
+      wrapper.get(`#${toggle.attributes('aria-controls')}`)
+    const types = () => toggles.map((toggle) => input(toggle).attributes('type'))
+
+    expect(types()).toEqual(['password', 'password'])
+    expect(toggles.map((toggle) => input(toggle).attributes('autocomplete'))).toEqual([
+      'new-password',
+      'new-password',
+    ])
+    expect(toggles[0]!.attributes('aria-label')).toBe('Mostrar contraseña')
+
+    await toggles[0]!.trigger('click')
+
+    expect(types()).toEqual(['text', 'password'])
+    expect(toggles[0]!.attributes('aria-label')).toBe('Ocultar contraseña')
+    expect(toggles[0]!.attributes('aria-pressed')).toBeUndefined()
+  })
+
+  it('refuses an Ecuadorian number that is one digit short, naming the code', async () => {
+    const { wrapper } = await mountView()
+
+    await fill(wrapper, { 'reg-phone': '99123456' })
+    await send(wrapper)
+
+    expect(errorOf(wrapper, 'reg-phone')).toBe(
+      'Ese número no es un celular válido para el código +593.',
+    )
+    expect(register).not.toHaveBeenCalled()
+  })
+
+  it('asks the phone input for real mobile numbers, and gives it no fixed example', async () => {
+    const { wrapper } = await mountView()
+
+    expect(phoneInputOptions).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        usePreciseValidation: true,
+        allowedNumberTypes: ['MOBILE'],
+        strictMode: true,
+      }),
+    )
+    expect(byId(wrapper, 'reg-phone').attributes('placeholder')).toBeUndefined()
   })
 })

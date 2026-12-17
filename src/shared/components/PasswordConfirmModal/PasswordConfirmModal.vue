@@ -81,6 +81,7 @@ function confirm() {
         <NInput
           v-model:value="password"
           type="password"
+          show-password-on="click"
           placeholder="Tu contraseña"
           data-test="password-input"
           :status="error ? 'error' : undefined"

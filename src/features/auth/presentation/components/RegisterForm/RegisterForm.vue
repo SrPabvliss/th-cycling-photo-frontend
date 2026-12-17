@@ -10,7 +10,7 @@ import { useOnline } from '@/core/network/use-online'
 import { useLocationOptions } from '@/features/locations/composables/use-location-options'
 import { LEGAL_PATHS } from '@/features/legal/routes'
 import PasswordRules from '@/shared/auth/PasswordRules.vue'
-import { DEFAULT_COUNTRY_ISO, PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
+import { DEFAULT_COUNTRY_ISO, MOBILE_PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
 import { fieldErrorText, focusFirstInvalid, sendClientForm } from '@/shared/utils/form.utils'
 import { findCountryIsoCode } from '@/shared/utils/location.utils'
 import { useBirthDateFields } from '../../../composables/use-birth-date-fields'
@@ -25,6 +25,7 @@ import { dialCodeOf, usePhonePrefix } from '../../../utils/phone-prefix'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import { loadAlertCopy } from '@/shared/components/loading'
 import FormField from '@/shared/components/form/FormField/FormField.vue'
+import PasswordInput from '@/shared/components/form/PasswordInput/PasswordInput.vue'
 
 export type RegisterField = keyof IRegisterFormData
 
@@ -155,7 +156,8 @@ function onPhoneCountry(country: { iso2?: string } | string | undefined) {
 
 function validatePhone({ value }: { value: string }) {
   if (!value || !value.replace(/\D/g, '')) return 'Escribe tu número de WhatsApp.'
-  if (!isPhoneValid.value) return `Ese número no es válido para el código ${prefix.value}.`
+  if (!isPhoneValid.value)
+    return `Ese número no es un celular válido para el código ${prefix.value}.`
   return undefined
 }
 
@@ -397,11 +399,11 @@ const online = useOnline()
               <div class="register-form__phone tt-phone-input">
                 <IntlTelInput
                   ref="phoneInput"
-                  :options="{ ...PHONE_INPUT_OPTIONS, allowDropdown: true }"
+                  :options="{ ...MOBILE_PHONE_INPUT_OPTIONS, allowDropdown: true }"
+                  use-precise-validation
                   :input-props="{
                     id,
                     autocomplete: 'tel-national',
-                    placeholder: '99 123 4567',
                     'aria-describedby': describedby,
                     'aria-invalid': invalid,
                   }"
@@ -498,9 +500,8 @@ const online = useOnline()
           <div class="register-form__password">
             <FormField id="reg-password" label="Contraseña" :error="errorFor('password', field)">
               <template #default="{ id, describedby, invalid }">
-                <input
+                <PasswordInput
                   :id="id"
-                  type="password"
                   autocomplete="new-password"
                   :aria-describedby="describedby"
                   :aria-invalid="invalid"
@@ -522,9 +523,8 @@ const online = useOnline()
             :error="errorFor('confirmPassword', field)"
           >
             <template #default="{ id, describedby, invalid }">
-              <input
+              <PasswordInput
                 :id="id"
-                type="password"
                 autocomplete="new-password"
                 :aria-describedby="describedby"
                 :aria-invalid="invalid"
