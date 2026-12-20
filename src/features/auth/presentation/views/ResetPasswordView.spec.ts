@@ -177,4 +177,27 @@ describe('ResetPasswordView', () => {
     expect(wrapper.get('[role="alert"]').text()).toContain('Parece un problema de conexión.')
     expect(wrapper.get('h1').text()).toBe('Crea una contraseña nueva')
   })
+
+  it('lets each password be seen on its own, hidden to begin with', async () => {
+    validate.mockResolvedValue(true)
+    const wrapper = await mountView()
+
+    const toggles = wrapper.findAll('[data-test="password-toggle"]')
+    const input = (toggle: (typeof toggles)[number]) =>
+      wrapper.get(`#${toggle.attributes('aria-controls')}`)
+    const types = () => toggles.map((toggle) => input(toggle).attributes('type'))
+
+    expect(types()).toEqual(['password', 'password'])
+    expect(toggles.map((toggle) => input(toggle).attributes('autocomplete'))).toEqual([
+      'new-password',
+      'new-password',
+    ])
+    expect(toggles[0]!.attributes('aria-label')).toBe('Mostrar contraseña')
+
+    await toggles[0]!.trigger('click')
+
+    expect(types()).toEqual(['text', 'password'])
+    expect(toggles[0]!.attributes('aria-label')).toBe('Ocultar contraseña')
+    expect(toggles[0]!.attributes('aria-pressed')).toBeUndefined()
+  })
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // One topic of the buyer profile, folded. The header is the button; the body exists only while
 // open, so each section loads and saves on its own.
-export type ProfileSectionIcon = 'user' | 'phone' | 'mail' | 'lock' | 'docu'
+export type ProfileSectionIcon = 'user' | 'phone' | 'mail' | 'gift' | 'lock' | 'docu'
 
 const props = defineProps<{
   id: string
@@ -18,6 +18,7 @@ const PATHS: Record<ProfileSectionIcon, string> = {
   phone:
     'M6.6 3.5h2.6l1.4 4-1.9 1.3a10 10 0 0 0 5 5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  gift: 'M5 11h14v9H5zM3.5 7.5h17V11h-17zM12 7.5V20M12 7.5c-1.2-3.6-5.4-3-4 0M12 7.5c1.2-3.6 5.4-3 4 0',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   docu: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
 }

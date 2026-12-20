@@ -11,7 +11,7 @@ import { useMyOrderDetailQuery } from '@/features/account/composables/queries/us
 import { useMyPhonesQuery } from '@/features/account/composables/queries/use-my-phones'
 import { EmptyState } from '@/shared/components/empty-state'
 import { ErrorState, TtSkeleton, useLoadPhase } from '@/shared/components/loading'
-import { formatMoney } from '@/shared/pricing/tier-cards'
+import { formatTotal } from '@/shared/pricing/tier-cards'
 import { maskPhone } from '@/shared/utils/mask-phone'
 import { orderCode } from '@/features/account/utils/order-code'
 
@@ -47,7 +47,7 @@ const code = computed(() => (order.value ? orderCode(order.value.id) : ''))
 const count = computed(() => order.value?.photos.length ?? 0)
 const amount = computed(() =>
   order.value?.subtotal != null && order.value.currency
-    ? formatMoney(Number(order.value.subtotal), order.value.currency)
+    ? formatTotal(Number(order.value.subtotal), order.value.currency)
     : null,
 )
 const phone = computed(() => {

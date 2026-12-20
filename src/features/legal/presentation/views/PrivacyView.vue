@@ -5,7 +5,7 @@ import { LEGAL_PATHS } from '../../routes'
 <template>
   <article class="legal-page">
     <h1 class="legal-title">Política de Privacidad</h1>
-    <p class="legal-updated">Última actualización: 16 de agosto de 2026</p>
+    <p class="legal-updated">Última actualización: 17 de diciembre de 2026</p>
 
     <p>
       Esta política explica qué datos personales tratamos en Titan TV, con qué finalidad, con quién
@@ -67,6 +67,10 @@ import { LEGAL_PATHS } from '../../routes'
         Una copia de tu nombre, correo y teléfono tal como estaban al momento de la compra, que se
         conserva junto al pedido para efectos contables y de trazabilidad
       </li>
+      <li>
+        Datos para emitir tu factura: nombre o razón social, tipo y número de documento de identidad
+        (cédula, RUC, pasaporte o documento de tu país), correo y, si la indicas, dirección
+      </li>
     </ul>
 
     <h3>Datos técnicos</h3>
@@ -80,8 +84,8 @@ import { LEGAL_PATHS } from '../../routes'
     </ul>
 
     <p>
-      No solicitamos ni almacenamos números de cédula, direcciones domiciliarias, datos de tarjetas
-      de crédito ni información bancaria de nuestros clientes.
+      No solicitamos ni almacenamos datos de tarjetas de crédito ni información bancaria de nuestros
+      clientes. Tu documento de identidad solo lo pedimos para emitir la factura de tu compra.
     </p>
 
     <h2>3. Las fotografías y su procesamiento automático</h2>
@@ -165,6 +169,13 @@ import { LEGAL_PATHS } from '../../routes'
             </td>
             <td>Consentimiento, opcional y separado de esta política</td>
           </tr>
+          <tr>
+            <td>
+              Prepararte recuerdos personalizados, como tu recap del año, incluirte en sorteos y
+              premios, y conocer mejor a la comunidad, si lo aceptas
+            </td>
+            <td>Consentimiento, opcional y separado de esta política</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -192,6 +203,36 @@ import { LEGAL_PATHS } from '../../routes'
         de tu cuenta, con el enlace que va en cada correo o escribiéndonos a
         <a href="mailto:info@titantv.com.ec">info@titantv.com.ec</a>. Puedes hacerlo cuando quieras
         y no afecta a tus pedidos.
+      </li>
+    </ul>
+
+    <h3 id="experiencia">Recuerdos, sorteos y comunidad (opcional)</h3>
+
+    <p>
+      Si lo aceptas, usamos los datos que ya tenemos de ti para tres cosas: prepararte recuerdos
+      personalizados, como tu recap del año; incluirte en sorteos y premios, que pueden ser por
+      provincia, edad, género o categoría; y conocer mejor a la comunidad con análisis propios de
+      Titan TV. No es para enviarte ofertas ni publicidad.
+    </p>
+    <ul>
+      <li>
+        <strong>Datos que usamos:</strong> los de tu perfil (nombre, fecha de nacimiento, género,
+        provincia y ciudad), las carreras en las que tienes fotos, tus fotos compradas y tu
+        historial de compras.
+      </li>
+      <li>
+        <strong>Base legal:</strong> tu consentimiento. Es opcional y separado de esta política:
+        puedes usar Titan TV y comprar tus fotos sin aceptarlo. Sin él no podemos mostrarte tu recap
+        ni incluirte en sorteos.
+      </li>
+      <li>
+        <strong>Con quién se comparte:</strong> con nadie. Si ganas un sorteo, te pedimos permiso
+        antes de publicar tu nombre.
+      </li>
+      <li>
+        <strong>Cómo retirarlo:</strong> con el interruptor «Recuerdos, sorteos y comunidad» de tu
+        perfil o escribiéndonos a <a href="mailto:info@titantv.com.ec">info@titantv.com.ec</a>.
+        Puedes hacerlo cuando quieras y no afecta a tus pedidos.
       </li>
     </ul>
 

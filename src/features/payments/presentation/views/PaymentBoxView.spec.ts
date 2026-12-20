@@ -128,7 +128,7 @@ describe('PaymentBoxView', () => {
     const { wrapper } = await mountView()
 
     expect(wrapper.find('.gateway-checkout').exists()).toBe(true)
-    expect(wrapper.get('.card-payment__amount').text()).toBe('$9,00')
+    expect(wrapper.get('.card-payment__amount').text()).toBe('$9,00 USD')
     expect(wrapper.text()).not.toContain('Abriendo la pasarela de pago')
   })
 

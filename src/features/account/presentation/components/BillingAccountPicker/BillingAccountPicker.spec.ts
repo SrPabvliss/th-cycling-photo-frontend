@@ -34,6 +34,24 @@ describe('BillingAccountPicker', () => {
     ).toBeTruthy()
   })
 
+  it('names each identification by its kind', () => {
+    const wrapper = mount(BillingAccountPicker, {
+      props: {
+        accounts: [
+          ACCOUNT,
+          { ...ACCOUNT, id: 'b2', idType: 'foreign_id' as const, idNumber: '12.345.678-K' },
+          { ...ACCOUNT, id: 'b3', idType: 'passport' as const, idNumber: 'AB12345' },
+        ],
+        selectedId: 'b1',
+        isSaving: false,
+      },
+    })
+
+    expect(wrapper.text()).toContain('Cédula 1710034065')
+    expect(wrapper.text()).toContain('Documento de otro país 12.345.678-K')
+    expect(wrapper.text()).toContain('Pasaporte AB12345')
+  })
+
   it('says nothing without a problem', () => {
     const wrapper = mount(BillingAccountPicker, {
       props: { accounts: [ACCOUNT], selectedId: 'b1', isSaving: false },

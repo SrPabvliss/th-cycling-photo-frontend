@@ -13,6 +13,7 @@ import { useMyBillingAccountsQuery } from '../../composables/queries/use-my-bill
 import { useMyProfileQuery } from '../../composables/queries/use-my-profile'
 import BillingSection from '../components/BillingSection/BillingSection.vue'
 import CommunityEmailsSwitch from '../components/CommunityEmailsSwitch/CommunityEmailsSwitch.vue'
+import CommunityExperienceSwitch from '../components/CommunityExperienceSwitch/CommunityExperienceSwitch.vue'
 import AccountEmailSection from '../components/AccountEmailSection/AccountEmailSection.vue'
 import PasswordSection from '../components/PasswordSection/PasswordSection.vue'
 import PersonalDataSection from '../components/PersonalDataSection/PersonalDataSection.vue'
@@ -21,12 +22,13 @@ import ProfileHeader from '../components/ProfileHeader/ProfileHeader.vue'
 import ProfileSection from '../components/ProfileSection/ProfileSection.vue'
 import ProfileContent from './ProfileContent.vue'
 
-type SectionKey = 'datos' | 'tels' | 'correo' | 'comunidad' | 'clave' | 'fact'
+type SectionKey = 'datos' | 'tels' | 'correo' | 'comunidad' | 'experiencia' | 'clave' | 'fact'
 const SECTION_KEYS: readonly SectionKey[] = [
   'datos',
   'tels',
   'correo',
   'comunidad',
+  'experiencia',
   'clave',
   'fact',
 ]
@@ -67,6 +69,7 @@ const fullName = computed(() =>
 )
 const emailVerified = computed(() => session.currentUser?.emailVerified ?? false)
 const communityEmails = computed(() => session.currentUser?.communityEmails ?? false)
+const communityExperience = computed(() => session.currentUser?.communityExperience ?? false)
 // Not offered to minors (the api says so); one who has them on can still turn them off.
 const showCommunityEmails = computed(
   () => (session.currentUser?.communityEmailsAvailable ?? false) || communityEmails.value,
@@ -171,6 +174,17 @@ const billingMeta = computed(() => {
           @update:open="setOpen('comunidad', $event)"
         >
           <CommunityEmailsSwitch />
+        </ProfileSection>
+        <ProfileSection
+          id="experiencia"
+          title="Recuerdos, sorteos y comunidad"
+          icon="gift"
+          :meta="communityExperience ? 'Activados' : 'Desactivados'"
+          :meta-tone="communityExperience ? 'ok' : 'muted'"
+          :open="openSection === 'experiencia'"
+          @update:open="setOpen('experiencia', $event)"
+        >
+          <CommunityExperienceSwitch />
         </ProfileSection>
         <ProfileSection
           id="clave"

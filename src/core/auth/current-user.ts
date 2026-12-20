@@ -19,6 +19,8 @@ export interface IApiCurrentUser {
   pendingPrompts?: string[]
   /** The community_emails consent is active. */
   communityEmails?: boolean
+  /** The community_experience consent is active (recap, raffles, own analysis). */
+  communityExperience?: boolean
   /** Community emails can be offered (false for minors by birth date). */
   communityEmailsAvailable?: boolean
   /** Every feature flag evaluated for this user. */
@@ -41,6 +43,7 @@ export interface ICurrentUser {
   emailVerified: boolean
   pendingPrompts: string[]
   communityEmails: boolean
+  communityExperience: boolean
   communityEmailsAvailable: boolean
   featureFlags: FeatureFlags
 }

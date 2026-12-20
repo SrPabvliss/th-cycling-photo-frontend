@@ -7,8 +7,8 @@ import 'intl-tel-input/styles'
 
 import { PERMISSIONS } from '@/core/auth/permissions'
 import { usePermissions } from '@/core/auth/use-permissions'
-import { PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
-import { formatWhatsAppNumber, isPhoneValid } from '@/shared/utils/phone.utils'
+import { MOBILE_PHONE_INPUT_OPTIONS } from '@/shared/constants/phone-input'
+import { formatWhatsAppNumber, isMobilePhoneValid } from '@/shared/utils/phone.utils'
 import { useChangeOrderContactPhone } from '../../../composables/mutations/use-change-order-contact-phone'
 import type { IOrderDetail } from '../../../types/responses/order-detail.response'
 
@@ -33,7 +33,7 @@ const updateAccount = ref(true)
 const hasTried = ref(false)
 const failed = ref(false)
 
-const isValid = computed(() => isPhoneValid(number.value))
+const isValid = computed(() => isMobilePhoneValid(number.value))
 const isSame = computed(() => number.value === props.order.snapWhatsapp)
 // Saving the same number still makes sense when the account has a different one.
 const nothingToDo = computed(
@@ -103,14 +103,14 @@ async function save() {
 
       <div class="tt-phone-input order-phone__input">
         <IntlTelInput
-          :options="PHONE_INPUT_OPTIONS"
+          :options="MOBILE_PHONE_INPUT_OPTIONS"
           :value="number"
-          :input-props="{ placeholder: 'Ej. 99 123 4567', 'aria-label': 'Número de teléfono' }"
+          :input-props="{ 'aria-label': 'Número de teléfono' }"
           @change-number="(value: string) => (number = value)"
         />
       </div>
       <p v-if="hasTried && !isValid" class="order-phone__error" data-test="order-phone-invalid">
-        Ese número no es válido para el país seleccionado.
+        Ese número no es un celular válido para el país seleccionado.
       </p>
 
       <NCheckbox v-model:checked="updateAccount" class="order-phone__account">

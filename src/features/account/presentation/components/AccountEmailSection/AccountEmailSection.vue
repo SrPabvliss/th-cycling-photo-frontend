@@ -10,6 +10,7 @@ import { useSessionStore } from '@/core/auth/stores/session.store'
 import { useFormProblem } from '@/shared/composables/use-form-problem'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import FormField from '@/shared/components/form/FormField/FormField.vue'
+import PasswordInput from '@/shared/components/form/PasswordInput/PasswordInput.vue'
 import { fieldErrorText, focusFirstInvalid, sendClientForm } from '@/shared/utils/form.utils'
 import { generalProblem } from '@/shared/utils/form-problem'
 import { useChangeEmail } from '../../../composables/mutations/use-change-email'
@@ -164,9 +165,8 @@ async function save() {
             :error="errorFor('currentPassword', field)"
           >
             <template #default="{ id, describedby, invalid }">
-              <input
+              <PasswordInput
                 :id="id"
-                type="password"
                 autocomplete="current-password"
                 :aria-describedby="describedby"
                 :aria-invalid="invalid"

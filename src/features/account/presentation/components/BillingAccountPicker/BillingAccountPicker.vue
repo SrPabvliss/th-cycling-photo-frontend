@@ -2,18 +2,10 @@
 import { ref } from 'vue'
 import { NButton, NCheckbox, NRadio, NRadioGroup, NTag } from 'naive-ui'
 
-import type {
-  BillingIdType,
-  IBillingAccount,
-} from '@/features/account/types/responses/billing-account.response'
+import { BILLING_ID_TYPE_LABELS } from '@/features/account/constants/billing-account-form.schema'
+import type { IBillingAccount } from '@/features/account/types/responses/billing-account.response'
 import FormAlert from '@/shared/components/form/FormAlert/FormAlert.vue'
 import type { IFormProblem } from '@/shared/utils/form-problem'
-
-const ID_TYPE_LABELS: Record<BillingIdType, string> = {
-  national_id: 'Cédula',
-  ruc: 'RUC',
-  passport: 'Pasaporte',
-}
 
 const props = defineProps<{
   accounts: IBillingAccount[]
@@ -58,7 +50,7 @@ function confirm() {
           >
             predeterminada
           </NTag>
-          <span>{{ ID_TYPE_LABELS[account.idType] }} {{ account.idNumber }}</span>
+          <span>{{ BILLING_ID_TYPE_LABELS[account.idType] }} {{ account.idNumber }}</span>
           <span>{{ account.email }}</span>
         </span>
       </label>
