@@ -314,6 +314,16 @@ video.addEventListener('timeupdate', function pedirMusica() { if (video.currentT
    The recap closed (its frame removed): everything stops and the sound is given back, so opening it again starts clean. */
 document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); else if (ctx) ctx.resume().catch(() => {}); });
 addEventListener('pagehide', () => { video.pause(); if (ctx) ctx.close().catch(() => {}); });
+/* Paused after the start, by a tap or because the person went down to the cards and the video stopped itself: a play mark over the video
+   says so. Without it, coming back up showed a still frame and nothing told the person to tap. Not shown under the lights nor at the end. */
+{ const s = document.createElement('style');
+  s.textContent = '.pausa{position:absolute;inset:0;margin:auto;width:20cqw;height:20cqw;border-radius:50%;background:#0a1e34b8;color:#fff;display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:none;z-index:3}.pausa.ver{opacity:1}.pausa svg{width:9cqw;height:9cqw;margin-left:1cqw}';
+  document.head.append(s);
+  const marca = document.createElement('div'); marca.className = 'pausa'; marca.setAttribute('aria-hidden', 'true');
+  marca.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>';
+  video.after(marca);
+  const pintar = () => marca.classList.toggle('ver', arrancado && video.paused && !video.ended);
+  ['pause', 'play', 'playing', 'ended'].forEach((e) => video.addEventListener(e, pintar)); }
 window.RECAP_ESTADO = () => ({ musica: !!source, audio: ctx ? ctx.state : null });   /* read by the tests */
 vstage.addEventListener('click', (e) => { if (e.target.closest('button')) return; if (video.paused) { vstage.classList.remove('ended'); video.play(); } else video.pause(); });
 video.addEventListener('ended', () => vstage.classList.add('ended'));
