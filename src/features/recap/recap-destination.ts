@@ -18,6 +18,16 @@ export const SIGN_IN_FOR_RECAP_LOCATION = {
 /** The recap itself: its own address, full screen, outside every layout. */
 export const RECAP_2026_PATH = '/recap/2026'
 
+/** Whether a sign in is on its way to the recap: the recap itself, or its tab in "Mis fotos". */
+export function isRecapDestination(path: string | null): boolean {
+  const myRecaps = `${MY_RECAPS_LOCATION.path}?tab=${RECAPS_TAB}`
+  return (
+    path === RECAP_2026_PATH ||
+    path?.startsWith(`${RECAP_2026_PATH}?`) === true ||
+    path === myRecaps
+  )
+}
+
 /** Titan TV year of the recap this build opens. */
 export const RECAP_YEAR = 2026
 

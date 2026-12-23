@@ -7,8 +7,13 @@ import { CLIENT_MUTATION } from '@/shared/constants/client-mutation'
 export function useForgotPasswordMutation() {
   return useMutation({
     ...CLIENT_MUTATION,
-    mutationFn: async (email: string) => {
-      await httpClient.post(API_ROUTES.AUTH.FORGOT_PASSWORD, { email }, { silent: true })
+    /** `redirect`: where the person was going. The email brings it back, maybe in another browser. */
+    mutationFn: async ({ email, redirect }: { email: string; redirect: string | null }) => {
+      await httpClient.post(
+        API_ROUTES.AUTH.FORGOT_PASSWORD,
+        redirect ? { email, redirect } : { email },
+        { silent: true },
+      )
     },
   })
 }
