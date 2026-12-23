@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { NAlert, NButton, NCheckbox, NModal } from 'naive-ui'
 
+import { ROUTE_NAMES } from '@/core/navigation/route-names'
 import { LEGAL_PATHS } from '@/features/legal/routes'
 import { useRecordConsentsMutation } from '../../../composables/mutations/use-record-consents'
 import { CONSENT_TYPE } from '../../../constants/consent.constants'
@@ -10,6 +12,7 @@ import { useFormProblem } from '@/shared/composables/use-form-problem'
 import ModalCloseButton from '@/shared/components/ModalCloseButton/ModalCloseButton.vue'
 import { generalProblem } from '@/shared/utils/form-problem'
 
+const route = useRoute()
 const authStore = useSessionStore()
 // Silent: a failure is said inside the modal, which stays open to try again.
 const { mutateAsync: recordConsents, isPending } = useRecordConsentsMutation({ silent: true })
@@ -21,6 +24,8 @@ const problem = useFormProblem()
 const isVisible = computed(
   () =>
     !dismissed.value &&
+    // The recap has its own permission to ask for: this one waits until the person closes it.
+    route.name !== ROUTE_NAMES.RECAP &&
     (authStore.currentUser?.pendingConsents ?? []).includes(CONSENT_TYPE.TERMS_PRIVACY),
 )
 

@@ -221,6 +221,14 @@ describe('LoginView', () => {
     expect(link?.attributes('href')).toBe('/forgot-password')
   })
 
+  it('names the recap when that is where the person is going, and keeps it in password recovery', async () => {
+    const { wrapper } = await mountView('/login?redirect=/recap/2026')
+
+    expect(wrapper.text()).toContain('Entra para ver tu recap 2026.')
+    const link = wrapper.findAll('a').find((each) => each.text() === '¿Olvidaste tu contraseña?')
+    expect(link?.attributes('href')).toBe('/forgot-password?redirect=/recap/2026')
+  })
+
   it('lets the password be seen, hidden to begin with', async () => {
     const { wrapper } = await mountView()
 

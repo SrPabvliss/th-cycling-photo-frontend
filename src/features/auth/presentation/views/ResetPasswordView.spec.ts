@@ -18,8 +18,8 @@ vi.mock('../../composables/mutations/use-reset-password', () => ({
 }))
 
 const mounted: { unmount(): void }[] = []
-async function mountView(hash = '#t=tok-1') {
-  window.history.replaceState(null, '', `/reset-password${hash}`)
+async function mountView(hash = '#t=tok-1', query = '') {
+  window.history.replaceState(null, '', `/reset-password${query}${hash}`)
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -28,7 +28,7 @@ async function mountView(hash = '#t=tok-1') {
       { path: '/:any(.*)*', component: { render: () => null } },
     ],
   })
-  await router.push('/reset-password')
+  await router.push(`/reset-password${query}`)
   mounted.push(
     mount(
       { template: '<RouterView />' },
@@ -106,6 +106,25 @@ describe('ResetPasswordView', () => {
     const wrapper = await mountView()
 
     expect(wrapper.get('h1').text()).toBe('Este enlace ya no sirve')
+  })
+
+  it('leads to the login with where the person was going', async () => {
+    validate.mockResolvedValue(true)
+    reset.mockResolvedValue(undefined)
+    const wrapper = await mountView('#t=tok-1', '?redirect=/recap/2026')
+
+    await save(wrapper)
+
+    expect(wrapper.get('h1').text()).toBe('Contraseña actualizada')
+    const login = wrapper.findAll('a').find((each) => each.text().trim() === 'Iniciar sesión')
+    expect(login?.attributes('href')).toBe('/login?redirect=/recap/2026')
+  })
+
+  it('keeps the destination when another link has to be asked for', async () => {
+    const wrapper = await mountView('', '?redirect=/recap/2026')
+
+    const again = wrapper.findAll('a').find((each) => each.text().trim() === 'Pedir otro enlace')
+    expect(again?.attributes('href')).toBe('/forgot-password?redirect=/recap/2026')
   })
 
   it('drops the token from the address', async () => {

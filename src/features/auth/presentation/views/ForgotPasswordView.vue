@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useForm } from '@tanstack/vue-form'
 import { NButton } from 'naive-ui'
 
+import { safeRedirect } from '@/core/navigation/safe-redirect'
 import { useFormProblem } from '@/shared/composables/use-form-problem'
 import { EmptyState } from '@/shared/components/empty-state'
 import { fieldErrorText, sendClientForm } from '@/shared/utils/form.utils'
@@ -16,6 +18,14 @@ import {
 } from '../../constants/forgot-password-form.schema'
 import { AUTH_ROUTE_NAMES } from '../../routes'
 import { generalProblem } from '@/shared/utils/form-problem'
+
+const route = useRoute()
+// Where the person was going before they had to sign in: it travels all the way back to the login.
+const redirect = computed(() => safeRedirect(route.query.redirect))
+const loginLocation = computed(() => ({
+  name: AUTH_ROUTE_NAMES.LOGIN,
+  query: redirect.value ? { redirect: redirect.value } : {},
+}))
 
 const { mutateAsync: requestLink, isPending } = useForgotPasswordMutation()
 
@@ -31,7 +41,7 @@ const form = useForm({
   onSubmit: async ({ value }) => {
     problem.value = null
     try {
-      await requestLink(value.email.trim())
+      await requestLink({ email: value.email.trim(), redirect: redirect.value })
       sent.value = true
     } catch (error) {
       problem.value = generalProblem(error)
@@ -55,7 +65,7 @@ async function send() {
       :heading-level="1"
     >
       <template #actions>
-        <RouterLink class="forgot-password__link" :to="{ name: AUTH_ROUTE_NAMES.LOGIN }">
+        <RouterLink class="forgot-password__link" :to="loginLocation">
           Volver a iniciar sesión
         </RouterLink>
       </template>
@@ -106,7 +116,7 @@ async function send() {
         Enviar enlace
       </NButton>
 
-      <RouterLink class="forgot-password__link" :to="{ name: AUTH_ROUTE_NAMES.LOGIN }">
+      <RouterLink class="forgot-password__link" :to="loginLocation">
         Volver a iniciar sesión
       </RouterLink>
     </form>
