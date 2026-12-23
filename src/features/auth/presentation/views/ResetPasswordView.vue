@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useForm } from '@tanstack/vue-form'
 import { NButton } from 'naive-ui'
 
 import { problemKind, type ProblemKind } from '@/core/http/problem-kind'
+import { safeRedirect } from '@/core/navigation/safe-redirect'
 import { useSessionStore } from '@/core/auth/stores/session.store'
 import { useFormProblem } from '@/shared/composables/use-form-problem'
 import PasswordRules from '@/shared/auth/PasswordRules.vue'
@@ -25,6 +27,11 @@ import {
 } from '../../constants/reset-password-form.schema'
 import { AUTH_ROUTE_NAMES, FORGOT_PASSWORD_PATH } from '../../routes'
 import { failedStatus, generalProblem } from '@/shared/utils/form-problem'
+
+const route = useRoute()
+// Read before the address is cleaned below: the email brings back where the person was going.
+const redirect = safeRedirect(route.query.redirect)
+const redirectQuery = redirect ? { redirect } : {}
 
 const session = useSessionStore()
 const { mutateAsync: validateToken } = useValidateResetTokenMutation()
@@ -103,7 +110,11 @@ async function save() {
       :heading-level="1"
     >
       <template #actions>
-        <RouterLink v-slot="{ href, navigate }" :to="FORGOT_PASSWORD_PATH" custom>
+        <RouterLink
+          v-slot="{ href, navigate }"
+          :to="{ path: FORGOT_PASSWORD_PATH, query: redirectQuery }"
+          custom
+        >
           <NButton tag="a" :href="href" type="primary" size="large" block @click="navigate">
             Pedir otro enlace
           </NButton>
@@ -131,7 +142,11 @@ async function save() {
       :heading-level="1"
     >
       <template #actions>
-        <RouterLink v-slot="{ href, navigate }" :to="{ name: AUTH_ROUTE_NAMES.LOGIN }" custom>
+        <RouterLink
+          v-slot="{ href, navigate }"
+          :to="{ name: AUTH_ROUTE_NAMES.LOGIN, query: redirectQuery }"
+          custom
+        >
           <NButton tag="a" :href="href" type="primary" size="large" block @click="navigate">
             Iniciar sesión
           </NButton>

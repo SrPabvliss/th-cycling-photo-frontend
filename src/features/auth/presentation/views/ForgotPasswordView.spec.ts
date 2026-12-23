@@ -14,15 +14,15 @@ vi.mock('../../composables/mutations/use-forgot-password', () => ({
 }))
 
 const mounted: { unmount(): void }[] = []
-async function mountView() {
+async function mountView(path = '/forgot-password') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       { path: '/forgot-password', component: ForgotPasswordView },
-      { path: '/:any(.*)*', name: 'auth-login', component: { render: () => null } },
+      { path: '/login', name: 'auth-login', component: { render: () => null } },
     ],
   })
-  await router.push('/forgot-password')
+  await router.push(path)
   mounted.push(
     mount(
       { template: '<RouterView />' },
@@ -85,7 +85,7 @@ describe('ForgotPasswordView', () => {
 
     await ask(wrapper, ' ana@correo.com ')
 
-    expect(requestLink).toHaveBeenCalledWith('ana@correo.com')
+    expect(requestLink).toHaveBeenCalledWith({ email: 'ana@correo.com', redirect: null })
     expect(wrapper.get('h1').text()).toBe('Revisa tu correo')
     expect(wrapper.text()).toContain(SENT)
   })
@@ -118,6 +118,26 @@ describe('ForgotPasswordView', () => {
       'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
     )
     expect(wrapper.text()).not.toContain(SENT)
+  })
+
+  it('keeps where the person was going, in the request and on the way back to the login', async () => {
+    requestLink.mockResolvedValue(undefined)
+    const wrapper = await mountView('/forgot-password?redirect=/recap/2026')
+
+    await ask(wrapper)
+
+    expect(requestLink).toHaveBeenCalledWith({ email: 'ana@correo.com', redirect: '/recap/2026' })
+    const back = wrapper.findAll('a').find((each) => each.text() === 'Volver a iniciar sesión')
+    expect(back?.attributes('href')).toBe('/login?redirect=/recap/2026')
+  })
+
+  it('drops a destination outside Titan TV', async () => {
+    requestLink.mockResolvedValue(undefined)
+    const wrapper = await mountView('/forgot-password?redirect=//otro.com')
+
+    await ask(wrapper)
+
+    expect(requestLink).toHaveBeenCalledWith({ email: 'ana@correo.com', redirect: null })
   })
 
   it('takes one request at a time', async () => {

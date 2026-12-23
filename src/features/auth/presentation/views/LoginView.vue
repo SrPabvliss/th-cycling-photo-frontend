@@ -7,6 +7,7 @@ import { isAxiosError } from 'axios'
 
 import { getHomePath } from '@/core/auth/nav-config'
 import { safeRedirect } from '@/core/navigation/safe-redirect'
+import { isRecapDestination } from '@/features/recap/recap-destination'
 import { useFormProblem } from '@/shared/composables/use-form-problem'
 import { useCartState } from '@/shared/cart'
 import { fieldErrorText, sendClientForm } from '@/shared/utils/form.utils'
@@ -47,11 +48,11 @@ const cart = useCartState()
 
 // Only a route of this app: a link built elsewhere cannot send the buyer out of Titan TV.
 const redirect = computed(() => safeRedirect(route.query.redirect))
-const subtitle = computed(() =>
-  redirect.value?.startsWith('/checkout/')
-    ? 'Para continuar con tu pedido.'
-    : 'Entra para ver y descargar tus fotos.',
-)
+const subtitle = computed(() => {
+  if (redirect.value?.startsWith('/checkout/')) return 'Para continuar con tu pedido.'
+  if (isRecapDestination(redirect.value)) return 'Entra para ver tu recap 2026.'
+  return 'Entra para ver y descargar tus fotos.'
+})
 
 const formRef = ref<HTMLFormElement | null>(null)
 const submitted = ref(false)
@@ -151,7 +152,7 @@ async function send() {
 
       <RouterLink
         class="login-form__link tt-hit-area"
-        :to="{ name: AUTH_ROUTE_NAMES.FORGOT_PASSWORD }"
+        :to="{ name: AUTH_ROUTE_NAMES.FORGOT_PASSWORD, query: redirect ? { redirect } : {} }"
       >
         ¿Olvidaste tu contraseña?
       </RouterLink>
