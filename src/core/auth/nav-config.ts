@@ -19,6 +19,7 @@ const NAV_ITEMS: INavItem[] = [
   { label: 'Pedidos', to: ROUTE_PATHS.ORDERS, permission: PERMISSIONS.ORDER_READ },
   { label: 'Compradores', to: ROUTE_PATHS.BUYERS, permission: PERMISSIONS.BUYER_READ },
   { label: 'Organizadores', to: ROUTE_PATHS.ORGANIZERS, permission: PERMISSIONS.TENANT_READ },
+  { label: 'Sorteos', to: ROUTE_PATHS.RAFFLES, permission: PERMISSIONS.RAFFLE_READ },
   {
     label: 'Perfil',
     to: ROUTE_PATHS.BUSINESS_PROFILE,

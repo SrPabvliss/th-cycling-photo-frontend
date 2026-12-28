@@ -1,0 +1,124 @@
+.raffle-response {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.raffle-response__option {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--tt-radius-m);
+  border: 1px solid var(--tt-line);
+  background: var(--tt-surface);
+  color: var(--tt-ink);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.raffle-response__option[data-on='true'] {
+  border: 2px solid var(--tt-primary);
+  padding: 15px;
+  background: var(--tt-primary-soft);
+}
+
+.raffle-response__option .rf-radio {
+  margin-top: 1px;
+}
+
+.raffle-response__option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.raffle-response__option-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.raffle-response__option-help {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-response__more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 4px 32px;
+}
+
+.raffle-response__more:has(.raffle-response__block) {
+  gap: 14px;
+}
+
+.raffle-response__block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.raffle-response__label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tt-ink);
+}
+
+.raffle-response__amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.raffle-response__number {
+  width: 96px;
+}
+
+.raffle-response__seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--tt-radius-m);
+  background: var(--tt-surface-sunken);
+}
+
+.raffle-response__seg-btn {
+  min-height: 36px;
+  min-width: 64px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tt-ink-muted);
+  font: 600 14px var(--tt-font-sans);
+  cursor: pointer;
+}
+
+.raffle-response__seg-btn[aria-pressed='true'] {
+  background: var(--tt-surface);
+  color: var(--tt-primary-ink);
+  box-shadow: var(--tt-shadow-1);
+}
+
+.raffle-response__seg-btn:focus-visible {
+  outline: 2px solid var(--tt-primary);
+  outline-offset: 2px;
+}
+
+.raffle-response__error {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--tt-danger-ink);
+}
+
+@media (max-width: 767px) {
+  .raffle-response__more {
+    padding-left: 0;
+  }
+}

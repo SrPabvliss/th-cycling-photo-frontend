@@ -1,0 +1,119 @@
+.raffle-prizes-tab {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.raffle-prizes-tab__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tt-surface);
+  border-radius: var(--tt-radius-l);
+  box-shadow: var(--tt-shadow-2);
+}
+
+.raffle-prizes-tab__photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+  font-size: 13px;
+}
+
+.raffle-prizes-tab__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.raffle-prizes-tab__number {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tt-primary);
+  color: var(--tt-on-primary);
+  font-family: var(--tt-font-display);
+  font-stretch: var(--tt-display-stretch);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.raffle-prizes-tab__name {
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.raffle-prizes-tab__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  color: var(--tt-ink-muted);
+}
+
+/* Board M-Detalle: a list, the photo small at the left. */
+@media (max-width: 767px) {
+  .raffle-prizes-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    background: var(--tt-surface);
+    border-radius: var(--tt-radius-l);
+    box-shadow: var(--tt-shadow-2);
+  }
+
+  .raffle-prizes-tab__card {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+    border-bottom: 1px solid var(--tt-line-subtle);
+  }
+
+  .raffle-prizes-tab__photo {
+    width: 72px;
+    height: 54px;
+    flex: none;
+    aspect-ratio: auto;
+    border-radius: 10px;
+    font-size: 11px;
+    line-height: 13px;
+    text-align: center;
+  }
+
+  .raffle-prizes-tab__img {
+    border-radius: 10px;
+  }
+
+  .raffle-prizes-tab__number {
+    left: -6px;
+    top: -6px;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .raffle-prizes-tab__name {
+    padding: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .raffle-prizes-tab__note {
+    padding: 12px 16px;
+  }
+}

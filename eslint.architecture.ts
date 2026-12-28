@@ -31,6 +31,7 @@ const DOMAIN_FEATURES = [
   'photos',
   'preview-links',
   'public-gallery',
+  'raffles',
   'retouch',
 ] as const
 

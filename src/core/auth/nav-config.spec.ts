@@ -32,6 +32,17 @@ describe('getNavLinks', () => {
     expect(getNavLinks([PERMISSIONS.ORDER_READ]).map((l) => l.label)).not.toContain('Organizadores')
   })
 
+  it('shows Sorteos to the platform admin, after Organizadores', () => {
+    const labels = getNavLinks([...PLATFORM_PERMISSIONS, PERMISSIONS.RAFFLE_READ]).map(
+      (l) => l.label,
+    )
+    expect(labels).toEqual(['Eventos', 'Pedidos', 'Compradores', 'Organizadores', 'Sorteos'])
+  })
+
+  it('hides Sorteos from staff, who has no raffle.read', () => {
+    expect(getNavLinks(PLATFORM_PERMISSIONS).map((l) => l.label)).not.toContain('Sorteos')
+  })
+
   it('gives a buyer nothing', () => {
     expect(getNavLinks([])).toEqual([])
   })
