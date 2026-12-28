@@ -1,0 +1,117 @@
+.winner-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: var(--tt-radius-m);
+  background: transparent;
+  text-align: left;
+  font-family: var(--tt-font-sans);
+  color: var(--tt-ink);
+  cursor: pointer;
+}
+
+.winner-row:hover {
+  background: var(--tt-surface-sunken);
+}
+
+.winner-row[data-selected='true'] {
+  border-color: var(--tt-primary);
+  background: var(--tt-primary-soft);
+}
+
+.winner-row:focus-visible {
+  outline: 2px solid var(--tt-primary);
+  outline-offset: 2px;
+}
+
+.winner-row--empty {
+  cursor: default;
+}
+
+.winner-row--empty:hover {
+  background: transparent;
+}
+
+.winner-row__photo {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: var(--tt-radius-s);
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.winner-row__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.winner-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.winner-row__prize {
+  font-size: 13px;
+  color: var(--tt-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.winner-row__name {
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.winner-row__where {
+  font-size: 14px;
+  color: var(--tt-ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.winner-row__pending {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tt-ink-muted);
+}
+
+.winner-row__chip--under,
+.winner-row__chevron {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .winner-row__chip--side {
+    display: none;
+  }
+
+  .winner-row__chip--under {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+
+  .winner-row__chevron {
+    display: block;
+    flex: none;
+    color: var(--tt-primary-ink);
+  }
+
+  .winner-row[data-selected='true'] {
+    border-color: transparent;
+    background: transparent;
+  }
+}

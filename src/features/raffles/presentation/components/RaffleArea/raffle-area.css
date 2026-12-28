@@ -1,0 +1,10 @@
+.raffle-area {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--tt-surface-sunken);
+  color: var(--tt-ink);
+  font-family: var(--tt-font-sans);
+  font-size: var(--tt-type-body-size);
+  line-height: var(--tt-type-body-line);
+}

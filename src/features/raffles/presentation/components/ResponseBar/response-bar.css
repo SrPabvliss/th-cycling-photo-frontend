@@ -1,0 +1,27 @@
+/* The thin bar under a response clock (boards NR-Gana, NR-EsperaA, NR-Control). */
+.response-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: #22385a;
+  overflow: hidden;
+}
+
+.response-bar[data-size='s'] {
+  height: 4px;
+}
+
+.response-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #f3ca7b;
+  transition: width 1s linear;
+}
+
+/* With reduced motion the bar steps once a second, never slides. */
+@media (prefers-reduced-motion: reduce) {
+  .response-bar__fill {
+    transition: none;
+  }
+}

@@ -1,0 +1,123 @@
+.raffle-record__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.raffle-record__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.raffle-record {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px;
+  color: var(--tt-ink);
+}
+
+.raffle-record__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.raffle-record__title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.raffle-record__h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.raffle-record__muted {
+  font-size: 14px;
+  color: var(--tt-ink-muted);
+  margin: 0;
+}
+
+.raffle-record__section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.raffle-record__rules {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 10px 24px;
+}
+
+.raffle-record__rules div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.raffle-record__rules dt {
+  color: var(--tt-ink-muted);
+}
+
+.raffle-record__rules dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.raffle-record__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.raffle-record__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.raffle-record__table th,
+.raffle-record__table td {
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--tt-line-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.raffle-record__table th {
+  font-weight: 600;
+  color: var(--tt-ink-muted);
+  white-space: nowrap;
+}
+
+.raffle-record__table tr[data-voided='true'] td {
+  color: var(--tt-ink-muted);
+}
+
+.raffle-record__num {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .raffle-record {
+    padding: 20px 16px;
+  }
+
+  .raffle-record__table td {
+    white-space: nowrap;
+  }
+}

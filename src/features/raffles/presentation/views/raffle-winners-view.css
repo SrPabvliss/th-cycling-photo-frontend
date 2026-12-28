@@ -1,0 +1,102 @@
+.raffle-winners__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.raffle-winners__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.raffle-winners__title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+}
+
+.raffle-winners__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.raffle-winners__headline {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-winners__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.raffle-winners__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.raffle-winners__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.raffle-winners__list {
+  flex: 999 1 520px;
+  min-width: 0;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.raffle-winners__hint {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-winners__card {
+  flex: 1 1 380px;
+  max-width: 480px;
+}
+
+@media (max-width: 767px) {
+  .raffle-winners__list {
+    flex-basis: 100%;
+  }
+
+  .raffle-winners__card {
+    display: none;
+  }
+
+  .raffle-winners__layout[data-open='true'] .raffle-winners__list {
+    display: none;
+  }
+
+  .raffle-winners__layout[data-open='true'] .raffle-winners__card {
+    display: flex;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .raffle-winners__actions {
+    width: 100%;
+  }
+
+  .raffle-winners__actions > * {
+    flex: 1 1 0;
+  }
+}

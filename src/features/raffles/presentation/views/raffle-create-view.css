@@ -1,0 +1,236 @@
+.raffle-create {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.raffle-create__card {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Room for the focus rings of the fields while the screens slide; only the sides are cut, so the
+   info boxes can still open below the last line. */
+.raffle-create__body {
+  overflow-x: clip;
+  margin: -8px;
+  padding: 8px;
+}
+
+.raffle-create__screen {
+  --shift: 16px;
+  animation: raffle-screen-enter 390ms var(--tt-easing-standard) both;
+}
+
+.raffle-create__screen[data-direction='back'] {
+  --shift: -16px;
+}
+
+@keyframes raffle-screen-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--shift));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raffle-create__screen {
+    animation: none;
+  }
+}
+
+.raffle-create__review {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.raffle-create__review-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.raffle-create__review-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+}
+
+.raffle-create__review-subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-create__sumrow {
+  display: flex;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--tt-line-subtle);
+}
+
+.raffle-create__sumkey {
+  width: 150px;
+  flex: none;
+  font-size: 14px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-create__sumvalue {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.raffle-create__muted {
+  color: var(--tt-ink-muted);
+}
+
+.raffle-create__change {
+  height: 28px;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--tt-primary-ink);
+  font: 600 14px var(--tt-font-sans);
+  cursor: pointer;
+}
+
+.raffle-create__change:focus-visible {
+  outline: 2px solid var(--tt-primary);
+  outline-offset: 2px;
+}
+
+.raffle-create__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--tt-line-subtle);
+}
+
+.raffle-create__created {
+  max-width: 560px;
+  margin: 24px auto 0;
+}
+
+.raffle-create__created-card {
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.raffle-create__illustration {
+  display: block;
+  width: 200px;
+  height: auto;
+}
+
+.ilu-soft {
+  fill: var(--tt-primary-soft);
+}
+
+.ilu-mountain {
+  fill: var(--tt-primary-soft-border);
+}
+
+.ilu-paper {
+  fill: var(--tt-ilu-paper);
+}
+
+.ilu-accent {
+  fill: var(--tt-primary);
+}
+
+.ilu-ink-line {
+  stroke: var(--tt-ilu-ink);
+}
+
+.ilu-post {
+  fill: var(--tt-ilu-paper);
+  stroke: var(--tt-ilu-ink);
+}
+
+.raffle-create__created-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+}
+
+.raffle-create__created-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-create__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.raffle-create__tile {
+  padding: 6px 12px;
+  border-radius: var(--tt-radius-pill);
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.raffle-create__created-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 767px) {
+  .raffle-create__card {
+    padding: 20px;
+  }
+
+  .raffle-create__foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin: 0 -20px -20px;
+    padding: 12px 20px;
+    background: var(--tt-surface);
+    border-radius: 0 0 var(--tt-radius-l) var(--tt-radius-l);
+    box-shadow: 0 -6px 16px -10px rgba(10, 30, 52, 0.25);
+  }
+
+  .raffle-create__foot > * {
+    flex: 1;
+  }
+
+  .raffle-create__sumrow {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .raffle-create__sumkey {
+    width: 100%;
+  }
+}

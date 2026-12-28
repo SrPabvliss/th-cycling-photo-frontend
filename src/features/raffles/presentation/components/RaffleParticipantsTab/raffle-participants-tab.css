@@ -1,0 +1,326 @@
+.raffle-participants {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--tt-surface);
+  border-radius: var(--tt-radius-l);
+  box-shadow: var(--tt-shadow-2);
+}
+
+.raffle-participants__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.raffle-participants__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.raffle-participants__title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.raffle-participants__subtitle,
+.raffle-participants__intro {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-participants__search {
+  max-width: 340px;
+}
+
+.raffle-participants__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.raffle-participants__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.raffle-participants__chip {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--tt-radius-pill);
+  border: 1px solid var(--tt-line);
+  background: var(--tt-surface);
+  color: var(--tt-ink);
+  font: 600 13px var(--tt-font-sans);
+  cursor: pointer;
+}
+
+.raffle-participants__chip[aria-pressed='true'] {
+  border: 2px solid var(--tt-primary);
+  padding: 0 13px;
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+}
+
+.raffle-participants__chip:focus-visible {
+  outline: 2px solid var(--tt-primary);
+  outline-offset: 2px;
+}
+
+.raffle-participants__rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.raffle-participants__row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) 72px
+    minmax(0, 1.3fr);
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--tt-line-subtle);
+}
+
+.raffle-participants__row--head {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-participants__person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.raffle-participants__avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+  font-weight: 700;
+}
+
+.raffle-participants__who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.raffle-participants__name,
+.raffle-participants__cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raffle-participants__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.raffle-participants__cut {
+  display: block;
+}
+
+.raffle-participants__cell {
+  min-width: 0;
+  font-size: 14px;
+}
+
+.raffle-participants__cell a {
+  color: var(--tt-primary-ink);
+}
+
+.raffle-participants__count {
+  font-family: var(--tt-font-display);
+  font-stretch: var(--tt-display-stretch);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--tt-navy);
+}
+
+.raffle-participants__numbers {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.raffle-participants__number {
+  padding: 3px 8px;
+  border-radius: var(--tt-radius-pill);
+  border: 1px solid transparent;
+  background: var(--tt-surface-sunken);
+  color: var(--tt-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.raffle-participants__number[data-gifted='true'] {
+  border: 1px dashed var(--tt-primary);
+  background: var(--tt-surface);
+}
+
+.raffle-participants__place-narrow,
+.raffle-participants__count-narrow,
+.raffle-participants__contact-narrow {
+  display: none;
+}
+
+.raffle-participants__sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.raffle-participants__loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-participants__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.raffle-participants__footer {
+  font-size: 14px;
+  color: var(--tt-ink-muted);
+}
+
+/* Board M-Detalle: a card per person, the numbers and the contact under the name. */
+@media (max-width: 767px) {
+  .raffle-participants {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    gap: 12px;
+  }
+
+  .raffle-participants__titles {
+    display: none;
+  }
+
+  .raffle-participants__search {
+    max-width: none;
+  }
+
+  .raffle-participants__rows {
+    overflow: hidden;
+    background: var(--tt-surface);
+    border-radius: var(--tt-radius-l);
+    box-shadow: var(--tt-shadow-2);
+  }
+
+  .raffle-participants__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .raffle-participants__row--head,
+  .raffle-participants__wide {
+    display: none;
+  }
+
+  .raffle-participants__avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .raffle-participants__who {
+    flex: 1;
+  }
+
+  .raffle-participants__name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .raffle-participants__place-narrow {
+    display: block;
+    font-size: 13px;
+    color: var(--tt-ink-muted);
+  }
+
+  .raffle-participants__count-narrow {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .raffle-participants__count-narrow .raffle-participants__count {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .raffle-participants__count-label {
+    font-size: 12px;
+    color: var(--tt-ink-muted);
+  }
+
+  .raffle-participants__numbers,
+  .raffle-participants__contact-narrow {
+    padding-left: 52px;
+  }
+
+  .raffle-participants__contact-narrow {
+    display: flex;
+    gap: 8px;
+  }
+
+  .raffle-participants__contact-narrow:empty {
+    display: none;
+  }
+
+  .raffle-participants__pill {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--tt-radius-pill);
+    border: 1px solid var(--tt-line);
+    background: var(--tt-surface);
+    color: var(--tt-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .raffle-participants__foot {
+    padding: 0 4px;
+  }
+
+  .raffle-participants__footer {
+    font-size: 13px;
+  }
+}

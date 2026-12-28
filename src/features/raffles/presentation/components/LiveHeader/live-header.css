@@ -1,0 +1,143 @@
+.live-header {
+  height: 72px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 40px;
+  box-sizing: border-box;
+}
+
+.live-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.live-header__logo {
+  width: 34px;
+  height: 34px;
+}
+
+.live-header__wordmark {
+  font-family: var(--tt-font-display);
+  font-stretch: var(--tt-display-stretch);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+.live-header__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.live-header__name {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8ec3ee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.live-header__chip {
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.live-header__chip--rehearsal {
+  background: #41321a;
+  color: #f3ca7b;
+}
+
+.live-header__chip--live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: #3a1620;
+  color: #ffb3b3;
+}
+
+.live-header__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5a5a;
+  animation: live-blink 1.4s ease-in-out infinite;
+}
+
+@keyframes live-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-header__icon,
+.live-header__exit {
+  flex: none;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font: 600 14px var(--tt-font-sans);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-header__icon {
+  width: 40px;
+  padding: 0;
+}
+
+.live-header__exit {
+  padding: 0 14px;
+}
+
+@media (max-width: 767px) {
+  .live-header {
+    height: 56px;
+    padding: 0 12px 0 16px;
+  }
+
+  .live-header__logo {
+    width: 28px;
+    height: 28px;
+  }
+
+  .live-header__wordmark {
+    font-size: 15px;
+  }
+
+  .live-header__name {
+    display: none;
+  }
+
+  .live-header__side {
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-header__dot {
+    animation: none;
+  }
+}

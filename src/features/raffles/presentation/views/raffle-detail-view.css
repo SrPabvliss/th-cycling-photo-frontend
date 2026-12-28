@@ -1,0 +1,292 @@
+.raffle-detail__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.raffle-detail__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.raffle-detail__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.raffle-detail__topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.raffle-detail__name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.raffle-detail__name {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+}
+
+.raffle-detail__narrow-only {
+  display: none !important;
+}
+
+/* Board B: the date and the figures on the left, the rules of the raffle on the right. */
+.raffle-detail__overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.raffle-detail__top {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 28px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.raffle-detail__list-state {
+  margin-bottom: 24px;
+}
+
+.raffle-detail__date {
+  width: 168px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  box-sizing: border-box;
+  border-radius: var(--tt-radius-l);
+  background: var(--tt-navy);
+  color: var(--tt-on-navy);
+  text-align: center;
+}
+
+.raffle-detail__date-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.raffle-detail__weekday {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tt-on-navy-eyebrow);
+}
+
+.raffle-detail__day {
+  font-size: 64px;
+  line-height: 1;
+}
+
+.raffle-detail__month {
+  font-size: 16px;
+}
+
+.raffle-detail__time {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.raffle-detail__countdown {
+  font-size: 13px;
+  color: var(--tt-on-navy-muted);
+}
+
+.raffle-detail__kpis {
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.raffle-detail__kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.raffle-detail__kpi-n {
+  font-size: 36px;
+  line-height: 1;
+  color: var(--tt-navy);
+}
+
+.raffle-detail__kpi-label {
+  display: none;
+}
+
+.raffle-detail__today {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: var(--tt-radius-pill);
+  background: var(--tt-success-soft);
+  color: var(--tt-success-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.raffle-detail__tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 24px;
+  padding: 4px;
+  border-radius: var(--tt-radius-m);
+  background: var(--tt-line-subtle);
+}
+
+.raffle-detail__tab {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tt-ink-muted);
+  font: 700 13.5px/1.2 var(--tt-font-sans);
+  cursor: pointer;
+}
+
+.raffle-detail__tab[aria-selected='true'] {
+  background: var(--tt-surface);
+  color: var(--tt-primary-ink);
+  box-shadow: var(--tt-shadow-1);
+}
+
+.raffle-detail__tab:focus-visible {
+  outline: 2px solid var(--tt-primary);
+  outline-offset: 2px;
+}
+
+.raffle-detail__panel {
+  margin-top: 16px;
+}
+
+/* Board M-Detalle. */
+@media (max-width: 767px) {
+  .raffle-detail__wide-only {
+    display: none !important;
+  }
+
+  .raffle-detail__narrow-only {
+    display: inline-flex !important;
+  }
+
+  .raffle-detail__header {
+    margin-bottom: 16px;
+  }
+
+  .raffle-detail__titles {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .raffle-detail__edit {
+    height: 40px;
+  }
+
+  .raffle-detail__name {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 700;
+  }
+
+  .raffle-detail__short {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--tt-ink-muted);
+  }
+
+  .raffle-detail__overview {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .raffle-detail__top {
+    flex: 1 1 100%;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .raffle-detail__list-state {
+    margin-bottom: 12px;
+  }
+
+  .raffle-detail__date,
+  .raffle-detail__kpi-key {
+    display: none;
+  }
+
+  .raffle-detail__kpis {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .raffle-detail__kpi {
+    gap: 4px;
+    padding: 14px 12px;
+    border-radius: 14px;
+    background: var(--tt-surface);
+    box-shadow: var(--tt-shadow-1);
+  }
+
+  .raffle-detail__kpi-n {
+    font-size: 28px;
+  }
+
+  .raffle-detail__kpi-label {
+    display: block;
+    font-size: 12px;
+    color: var(--tt-ink-muted);
+  }
+
+  .raffle-detail__today {
+    margin-top: 0;
+    padding: 0;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .raffle-detail__tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin-top: 16px;
+  }
+
+  .raffle-detail__panel {
+    margin-top: 12px;
+  }
+}

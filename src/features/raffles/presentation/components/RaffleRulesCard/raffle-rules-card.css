@@ -1,0 +1,147 @@
+/* Board B: where the tickets come from and the «Si no responde» rule, each as rows. One card on a wide screen, two on a phone. */
+.raffle-rules {
+  flex: 1 1 520px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px;
+  padding: 20px 24px;
+  box-sizing: border-box;
+  background: var(--tt-surface);
+  border-radius: var(--tt-radius-l);
+  box-shadow: var(--tt-shadow-2);
+}
+
+.raffle-rules__block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.raffle-rules__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding-bottom: 6px;
+}
+
+.raffle-rules__heading {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-rules__title {
+  margin: 0;
+  padding: 10px 0 2px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.raffle-rules__rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.raffle-rules__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--tt-line-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-rules__row:last-child {
+  border-bottom: 0;
+}
+
+.raffle-rules__row dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: var(--tt-ink);
+}
+
+.raffle-rules__row--total {
+  padding: 16px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--tt-ink);
+}
+
+.raffle-rules__row--total dd {
+  font-family: var(--tt-font-display);
+  font-stretch: var(--tt-display-stretch);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 26px;
+  text-transform: uppercase;
+  color: var(--tt-primary-ink);
+}
+
+.raffle-rules__events {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.raffle-rules__event {
+  padding: 5px 10px;
+  border-radius: var(--tt-radius-pill);
+  border: 1px solid var(--tt-primary-soft-border);
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .raffle-rules {
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .raffle-rules__block {
+    padding: 18px 16px 12px;
+    background: var(--tt-surface);
+    border-radius: var(--tt-radius-l);
+    box-shadow: var(--tt-shadow-2);
+  }
+
+  .raffle-rules__head {
+    justify-content: space-between;
+    padding-bottom: 2px;
+  }
+
+  .raffle-rules__heading {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tt-ink);
+  }
+
+  .raffle-rules__title {
+    padding-top: 8px;
+    font-size: 16px;
+    line-height: 22px;
+    color: var(--tt-primary-ink);
+  }
+}

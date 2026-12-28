@@ -1,0 +1,62 @@
+/* Page frame and buttons shared by the admin raffle views (boards Sorteos, Crear, Detalle, Editar). */
+.raffle-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+.raffle-card {
+  background: var(--tt-surface);
+  border-radius: var(--tt-radius-l);
+  box-shadow: var(--tt-shadow-2);
+}
+
+.raffle-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-primary-ink);
+  text-decoration: none;
+}
+
+.raffle-back:hover {
+  color: var(--tt-primary-hover);
+}
+
+.raffle-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-display {
+  font-family: var(--tt-font-display);
+  font-stretch: var(--tt-display-stretch);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.raffle-error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--tt-danger-ink);
+}
+
+.raffle-ok {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tt-success-ink);
+}
+
+@media (max-width: 767px) {
+  .raffle-page {
+    padding: 16px;
+  }
+}

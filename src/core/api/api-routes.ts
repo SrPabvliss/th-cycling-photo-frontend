@@ -19,6 +19,7 @@ const BUYERS_BASE = '/buyers'
 const ORGANIZERS_BASE = '/organizers'
 const CONTRACTS_BASE = '/contracts'
 const TENANTS_BASE = '/tenants'
+const RAFFLES_BASE = '/raffles'
 const MAIL_BASE = '/mail'
 
 export const API_ROUTES = {
@@ -208,6 +209,28 @@ export const API_ROUTES = {
     RESEND: (id: string) => `${CONTRACTS_BASE}/${id}/resend`,
     REVOKE: (id: string) => `${CONTRACTS_BASE}/${id}/revoke`,
     MINE: `${CONTRACTS_BASE}/mine`,
+  },
+  RAFFLES: {
+    BASE: RAFFLES_BASE,
+    LIST: RAFFLES_BASE,
+    PREVIEW: `${RAFFLES_BASE}/preview`,
+    PRIZE_PHOTO_URL: `${RAFFLES_BASE}/prize-photos/presigned-url`,
+    BY_ID: (id: string) => `${RAFFLES_BASE}/${id}`,
+    PARTICIPANTS: (id: string) => `${RAFFLES_BASE}/${id}/participants`,
+    LIVE: (id: string) => `${RAFFLES_BASE}/${id}/live`,
+    STAGE: (id: string) => `${RAFFLES_BASE}/${id}/stage`,
+    ROUNDS: (id: string) => `${RAFFLES_BASE}/${id}/rounds`,
+    VOID_ROUND: (id: string, roundId: string) => `${RAFFLES_BASE}/${id}/rounds/${roundId}/void`,
+    RESPOND_ROUND: (id: string, roundId: string) =>
+      `${RAFFLES_BASE}/${id}/rounds/${roundId}/respond`,
+    RELEASE_ROUND: (id: string, roundId: string) =>
+      `${RAFFLES_BASE}/${id}/rounds/${roundId}/release`,
+    HEARTBEAT: (id: string) => `${RAFFLES_BASE}/${id}/remote/heartbeat`,
+    WINNERS: (id: string) => `${RAFFLES_BASE}/${id}/winners`,
+    PRIZE_STATUS: (id: string, prizeId: string) => `${RAFFLES_BASE}/${id}/prizes/${prizeId}/status`,
+    PRIZE_NOTES: (id: string, prizeId: string) => `${RAFFLES_BASE}/${id}/prizes/${prizeId}/notes`,
+    CLOSE: (id: string) => `${RAFFLES_BASE}/${id}/close`,
+    RECORD: (id: string) => `${RAFFLES_BASE}/${id}/record`,
   },
   TENANTS: {
     BASE: TENANTS_BASE,

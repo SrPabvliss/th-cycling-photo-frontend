@@ -1,0 +1,95 @@
+.live-winners-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  height: 76px;
+  box-sizing: border-box;
+  background: #12304f;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding: 0 40px;
+  overflow: hidden;
+}
+
+.live-winners-strip__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.live-winners-strip__prize {
+  font-size: 12px;
+  color: #d6e4f2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-winners-strip__who {
+  font-size: 15px;
+  font-weight: 600;
+  color: #8ec3ee;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-winners-strip__who[data-won='true'] {
+  color: #f3ca7b;
+}
+
+/* A holder with the response clock on (board NR-EsperaA). */
+.live-winners-strip__cell[data-waiting='true'] {
+  width: 220px;
+  flex: none;
+  gap: 4px;
+}
+
+.live-winners-strip__wait-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.live-winners-strip__wait-row .live-winners-strip__who {
+  color: #ffffff;
+}
+
+.live-winners-strip__clock {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f3ca7b;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .live-winners-strip {
+    position: static;
+    height: auto;
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 16px;
+    margin-bottom: 4px;
+  }
+
+  .live-winners-strip__prize {
+    font-size: 11px;
+  }
+
+  .live-winners-strip__who,
+  .live-winners-strip__clock {
+    font-size: 13px;
+  }
+
+  .live-winners-strip__cell[data-waiting='true'] {
+    width: auto;
+  }
+}

@@ -1,0 +1,32 @@
+.raffle-status-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--tt-radius-pill);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.raffle-status-chip[data-size='s'] {
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.raffle-status-chip[data-status='ready'] {
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+}
+
+.raffle-status-chip[data-status='in_progress'] {
+  background: var(--tt-warning-soft);
+  color: var(--tt-warning-ink);
+}
+
+.raffle-status-chip[data-status='closed'] {
+  background: var(--tt-line-subtle);
+  color: var(--tt-ink-muted);
+}

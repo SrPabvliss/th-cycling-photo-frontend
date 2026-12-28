@@ -1,0 +1,120 @@
+.prize-flip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  perspective: 1600px;
+}
+
+.prize-flip[data-can-turn='true'] {
+  cursor: pointer;
+}
+
+.prize-flip__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.prize-flip[data-turned='true'] .prize-flip__inner {
+  transform: rotateY(180deg);
+}
+
+.prize-flip[data-tone='won'] .prize-flip__inner {
+  box-shadow:
+    0 0 0 2px #f3ca7b,
+    0 0 90px 12px rgba(243, 202, 123, 0.32);
+  animation: prize-flip-glow 2.4s ease-in-out infinite;
+}
+
+.prize-flip[data-tone='alternate'] .prize-flip__inner {
+  box-shadow: 0 0 0 2px #8ec3ee;
+}
+
+.prize-flip__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.prize-flip__face--back {
+  transform: rotateY(180deg);
+  background: #0b2038;
+}
+
+.prize-flip__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-sizing: border-box;
+}
+
+/* The whole photo, never cropped: it is there to tell who the rider is. */
+.prize-flip__photo--won {
+  object-fit: contain;
+}
+
+.prize-flip__photo--empty {
+  background: #12304f;
+  border: 1px dashed #335a86;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8ec3ee;
+  font-size: 15px;
+}
+
+.prize-flip__tag {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(7, 22, 40, 0.82);
+  color: #f3ca7b;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prize-flip[data-tone='alternate'] .prize-flip__tag {
+  color: #8ec3ee;
+}
+
+@keyframes prize-flip-glow {
+  50% {
+    box-shadow:
+      0 0 0 2px #f3ca7b,
+      0 0 120px 24px rgba(243, 202, 123, 0.45);
+  }
+}
+
+@media (max-width: 767px) {
+  .prize-flip {
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prize-flip__inner {
+    transition: none;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,37 @@
+/* Prize follow-up chips (board Ganadores): one colour per status. */
+.prize-status {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--tt-radius-pill);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.prize-status[data-status='to_contact'] {
+  background: var(--tt-warning-soft);
+  color: var(--tt-warning-ink);
+}
+
+.prize-status[data-status='contacted'] {
+  background: var(--tt-primary-soft);
+  color: var(--tt-primary-ink);
+}
+
+.prize-status[data-status='confirmed'] {
+  background: var(--tt-success-soft);
+  color: var(--tt-success-ink);
+}
+
+.prize-status[data-status='delivered'] {
+  background: var(--tt-success-ink);
+  color: #ffffff;
+}
+
+.prize-status[data-status='undeliverable'] {
+  background: var(--tt-danger-soft);
+  color: var(--tt-danger-ink);
+}
