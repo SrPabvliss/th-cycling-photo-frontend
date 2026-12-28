@@ -1,0 +1,146 @@
+.raffle-live-day {
+  padding: 6px 24px;
+  background: var(--tt-surface);
+  border-radius: var(--tt-radius-l);
+  box-shadow: var(--tt-shadow-2);
+}
+
+.raffle-live-day__title {
+  margin: 0;
+  padding: 14px 0 10px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.raffle-live-day__row,
+.raffle-live-day__after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--tt-line-subtle);
+}
+
+.raffle-live-day__icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tt-radius-m);
+  background: var(--tt-primary-soft);
+  stroke: var(--tt-primary);
+}
+
+.raffle-live-day__text {
+  flex: 1 1 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.raffle-live-day__name {
+  font-size: 16px;
+}
+
+.raffle-live-day__help {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-live-day__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.raffle-live-day__copied {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tt-success-ink);
+}
+
+/* Board M-Detalle: on a phone the day of the live is a dark card with the button first. */
+@media (max-width: 767px) {
+  .raffle-live-day {
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--tt-navy);
+    color: var(--tt-on-navy);
+    box-shadow: none;
+  }
+
+  .raffle-live-day__title {
+    padding: 0 0 12px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tt-on-navy-eyebrow);
+  }
+
+  .raffle-live-day__row,
+  .raffle-live-day__after {
+    padding: 0;
+    border-top: 0;
+  }
+
+  .raffle-live-day__after {
+    margin-top: 12px;
+  }
+
+  .raffle-live-day__icon {
+    display: none;
+  }
+
+  .raffle-live-day__text {
+    flex-basis: 100%;
+  }
+
+  .raffle-live-day__name {
+    display: none;
+  }
+
+  .raffle-live-day__help {
+    color: var(--tt-on-navy-muted);
+  }
+
+  .raffle-live-day__actions,
+  .raffle-live-day__after {
+    width: 100%;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .raffle-live-day__after {
+    flex-direction: column;
+  }
+
+  /* Naive UI writes its colours inline: on the dark card the secondary buttons read light. */
+  .raffle-live-day__ghost {
+    --n-color: transparent !important;
+    --n-color-hover: rgba(255, 255, 255, 0.08) !important;
+    --n-color-pressed: rgba(255, 255, 255, 0.14) !important;
+    --n-color-focus: rgba(255, 255, 255, 0.08) !important;
+    --n-text-color: var(--tt-on-navy) !important;
+    --n-text-color-hover: var(--tt-on-navy) !important;
+    --n-text-color-pressed: var(--tt-on-navy) !important;
+    --n-text-color-focus: var(--tt-on-navy) !important;
+    --n-border: 1px solid var(--tt-on-navy-muted) !important;
+    --n-border-hover: 1px solid var(--tt-on-navy) !important;
+    --n-border-pressed: 1px solid var(--tt-on-navy) !important;
+    --n-border-focus: 1px solid var(--tt-on-navy) !important;
+  }
+
+  .raffle-live-day__copied {
+    color: var(--tt-on-navy);
+    text-align: center;
+  }
+}

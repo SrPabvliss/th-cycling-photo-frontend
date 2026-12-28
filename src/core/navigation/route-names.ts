@@ -59,6 +59,17 @@ export const ROUTE_NAMES = {
   PAYMENT_CONFIRMED: 'payment-confirmed',
   PAYMENT_BOX: 'payment-box',
 
+  // Raffles
+  RAFFLES_LIST: 'raffles-list',
+  RAFFLES_CREATE: 'raffles-create',
+  RAFFLES_DETAIL: 'raffles-detail',
+  RAFFLES_EDIT: 'raffles-edit',
+  RAFFLES_WINNERS: 'raffles-winners',
+  RAFFLES_CLOSE: 'raffles-close',
+  RAFFLES_RECORD: 'raffles-record',
+  RAFFLES_LIVE: 'raffles-live',
+  RAFFLES_CONTROL: 'raffles-control',
+
   // Recap: full screen, nothing of the app shows over it
   RECAP: 'recap',
 

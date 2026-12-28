@@ -17,6 +17,7 @@ export const ROUTE_PATHS = {
   ORGANIZERS: '/organizers',
   PHOTOS: '/photos',
   PREVIEW_LINKS: '/preview-links',
+  RAFFLES: '/raffles',
   PUBLIC_GALLERY: '/gallery',
   RETOUCH: '/operator/retouch',
   PRIVACY: '/privacy',

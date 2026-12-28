@@ -14,6 +14,8 @@ export interface IHttpRequestConfig {
    * check credentials (signing in), where a 401 means "wrong email or password".
    */
   skipAuthRetry?: boolean
+  /** Milliseconds before the request gives up; unset keeps the area default. */
+  timeout?: number
   /** Request body for methods that otherwise take no data argument, e.g. DELETE */
   data?: unknown
 }

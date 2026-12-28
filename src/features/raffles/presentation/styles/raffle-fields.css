@@ -1,0 +1,94 @@
+/* Shared by the three sections of the create and edit form (boards Crear and Editar). */
+.rf-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rf-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rf-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  color: var(--tt-ink);
+}
+
+.rf-subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--tt-ink-muted);
+}
+
+.rf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tt-ink);
+}
+
+.rf-help {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--tt-ink-muted);
+}
+
+.rf-error {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--tt-danger-ink);
+}
+
+.rf-label-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.rf-choice {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--tt-radius-m);
+  border: 1px solid var(--tt-line);
+  background: var(--tt-surface);
+  font-size: 15px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.rf-choice[data-on='true'] {
+  border: 2px solid var(--tt-primary);
+  padding: 11px 13px;
+}
+
+.rf-radio,
+.rf-check {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--tt-primary);
+}
+
+.rf-radio:focus-visible,
+.rf-check:focus-visible {
+  outline: 2px solid var(--tt-primary);
+  outline-offset: 2px;
+}

@@ -1,0 +1,90 @@
+/* The live screen: boards Directo / M-Directo. One screen tall, never a document scroll. */
+.raffle-live,
+.raffle-live-setup {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.raffle-live-setup__state {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-live-setup__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.raffle-live-setup__retry,
+.raffle-live-setup__back {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font: 600 15px var(--tt-font-sans);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.raffle-live-setup__retry {
+  border: 0;
+  background: var(--tt-primary);
+  color: #ffffff;
+}
+
+.raffle-live-setup__back {
+  border: 1px solid var(--tt-line);
+  background: var(--tt-surface);
+  color: var(--tt-primary-ink);
+}
+
+.raffle-live {
+  --island-bottom: 24px;
+  --island-center: 50%;
+  --stage-pb: 96px;
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #0a1e34;
+  color: #ffffff;
+  font-family: var(--tt-font-sans);
+}
+
+.raffle-live[data-board='on'] {
+  --island-bottom: 100px;
+  --stage-pb: 176px;
+}
+
+@media (min-width: 768px) {
+  .raffle-live[data-panel='open'] {
+    padding-right: 436px;
+    --island-center: calc((100% - 436px) / 2);
+  }
+
+  .raffle-live[data-panel='open'] :deep(.live-winners-strip) {
+    right: 436px;
+  }
+}
+
+@media (max-width: 767px) {
+  .raffle-live,
+  .raffle-live[data-board='on'] {
+    --island-bottom: 12px;
+    --stage-pb: 0px;
+    padding-bottom: 84px;
+  }
+}

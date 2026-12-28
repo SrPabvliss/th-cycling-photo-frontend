@@ -1,0 +1,117 @@
+.raffle-edit,
+.raffle-edit__skeleton {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.raffle-edit__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.raffle-edit__title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+}
+
+.raffle-edit__subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--tt-ink-muted);
+}
+
+.raffle-edit__layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.raffle-edit__card {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.raffle-edit__danger {
+  padding-top: 20px;
+  border-top: 1px solid var(--tt-line-subtle);
+}
+
+.raffle-edit__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--tt-radius-m);
+  background: var(--tt-danger-soft);
+}
+
+.raffle-edit__confirm-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tt-danger-ink);
+}
+
+.raffle-edit__confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.raffle-edit__foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tt-line-subtle);
+}
+
+.raffle-edit__saved {
+  margin-right: auto;
+}
+
+@media (max-width: 767px) {
+  .raffle-edit__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .raffle-edit__title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .raffle-edit__card {
+    padding: 20px;
+  }
+
+  .raffle-edit__foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    flex-wrap: wrap;
+    margin: 0 -20px -20px;
+    padding: 12px 20px;
+    background: var(--tt-surface);
+    border-radius: 0 0 var(--tt-radius-l) var(--tt-radius-l);
+    box-shadow: 0 -6px 16px -10px rgba(10, 30, 52, 0.25);
+  }
+
+  .raffle-edit__foot > :not(.raffle-edit__saved) {
+    flex: 1;
+  }
+
+  .raffle-edit__saved {
+    width: 100%;
+    margin-right: 0;
+  }
+}

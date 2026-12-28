@@ -31,6 +31,7 @@ import { organizerRoutes } from '@/features/organizers/routes'
 import { paymentRoutes } from '@/features/payments/routes'
 import { tenantProfileRoutes } from '@/features/tenant-profile/routes'
 import { recapRoutes } from '@/features/recap/routes'
+import { raffleFullscreenRoutes, raffleRoutes } from '@/features/raffles/routes'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -63,6 +64,7 @@ const router = createRouter({
     },
     // The recap takes the whole screen: no header, no tab bar.
     ...recapRoutes,
+    ...inPanelArea(raffleFullscreenRoutes),
     ...inPanelArea(reviewRoutes),
     ...inPanelArea(retouchWorkspaceRoutes),
     {
@@ -79,6 +81,7 @@ const router = createRouter({
         ...organizerRoutes,
         ...contractRoutes,
         ...tenantProfileRoutes,
+        ...raffleRoutes,
       ],
     },
     {

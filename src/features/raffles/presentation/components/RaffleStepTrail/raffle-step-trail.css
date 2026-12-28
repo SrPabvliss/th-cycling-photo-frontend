@@ -1,0 +1,83 @@
+.raffle-step-trail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.raffle-step-trail__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.raffle-step-trail__ground {
+  fill: var(--tt-primary-soft);
+}
+
+.raffle-step-trail__line,
+.raffle-step-trail__done {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.raffle-step-trail__line {
+  stroke: var(--tt-primary-soft-border);
+}
+
+.raffle-step-trail__done {
+  stroke: var(--tt-primary);
+  transition: stroke-dasharray 520ms var(--tt-easing-standard);
+}
+
+.raffle-step-trail__dot {
+  fill: var(--tt-surface);
+  stroke: var(--tt-ink-muted);
+}
+
+.raffle-step-trail__dot[data-done='true'] {
+  fill: var(--tt-primary);
+  stroke: var(--tt-primary);
+}
+
+.raffle-step-trail__marker {
+  transition: transform 520ms var(--tt-easing-standard);
+}
+
+.raffle-step-trail__marker-outer {
+  fill: var(--tt-primary);
+}
+
+.raffle-step-trail__marker-inner {
+  fill: var(--tt-on-primary);
+}
+
+.raffle-step-trail__staff {
+  stroke: var(--tt-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.raffle-step-trail__cloth {
+  fill: var(--tt-surface);
+  stroke: var(--tt-ink);
+  stroke-width: 1.4;
+}
+
+.raffle-step-trail__check {
+  fill: var(--tt-ink);
+}
+
+.raffle-step-trail__caption {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--tt-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raffle-step-trail__done,
+  .raffle-step-trail__marker {
+    transition: none;
+  }
+}

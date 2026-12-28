@@ -1,0 +1,45 @@
+/* Print of the record (global on purpose: it hides the rest of the app). A4, 12 mm margins. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .raffle-record,
+  .raffle-record * {
+    visibility: visible;
+  }
+
+  .raffle-record {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .raffle-record .raffle-record__scroll {
+    overflow: visible;
+  }
+
+  .raffle-record tr {
+    break-inside: avoid;
+  }
+
+  .raffle-record thead {
+    display: table-header-group;
+  }
+
+  .raffle-record td {
+    white-space: normal !important;
+  }
+}

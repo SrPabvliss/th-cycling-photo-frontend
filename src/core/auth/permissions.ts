@@ -40,6 +40,8 @@ export const PERMISSIONS = {
   ORDER_CONVERT_TO_GIFT: 'order.convert_to_gift',
   ORDER_CONVERT_TO_SALE: 'order.convert_to_sale',
   ORDER_INVOICE_MANAGE: 'order.invoice.manage',
+  RAFFLE_READ: 'raffle.read',
+  RAFFLE_MANAGE: 'raffle.manage',
 } as const
 
 export function holdsPermission(
